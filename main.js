@@ -62,39 +62,60 @@
   };
 
   /* ================= CASES ================= */
-  // Обложка: либо путь к картинке, либо объект {bg, fg, sub, label, big, cap, shot, shotBg}
-  var arrowBig = '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h52M44 3l10 9-10 9"/></svg>';
-  function coverHTML(c, lazy, num) {
-    var ld = lazy ? ' loading="lazy"' : "";
-    if (typeof c === "string") return '<img class="cv-img" src="' + esc(c) + '" alt=""' + ld + ">";
-    return '<span class="cv" style="--cb:' + esc(c.bg) + ";--cf:" + esc(c.fg) + ";--cs:" + esc(c.sub) + ";--sb:" + esc(c.shotBg || "#fff") + '">' +
-      '<span class="cv-l">' + esc(c.label || num || "") + "</span>" +
-      '<span class="cv-b">' + esc(c.big).replace(/\s*→\s*/g, arrowBig) + "</span>" +
-      '<span class="cv-c">' + esc(c.cap).replace(/\n/g, "<br>") + "</span>" +
-      (c.shot ? '<span class="cv-s"><img src="' + esc(c.shot) + '" alt=""' + ld + ' decoding="async"></span>' : "") +
-      "</span>";
+  // Abstract illustrations are decorative, not quantitative charts.
+  function coverHTML(p) {
+    var shapes = "";
+    for (var i = 0; i < 13; i++) {
+      var angle = i * 14;
+      if (p.id === "vtb" || p.id === "fin") {
+        shapes += '<rect x="-76" y="-62" width="154" height="108" rx="8" transform="translate(' + (i*5-31) + ' ' + (42-i*6) + ') skewY(-21)"/>';
+      } else if (p.id === "vk" || p.id === "ozon") {
+        shapes += '<ellipse rx="101" ry="38" transform="rotate(' + angle + ')"/>';
+      } else {
+        shapes += '<ellipse rx="56" ry="89" transform="translate(' + (i*9-50) + ' ' + (32-i*6) + ') rotate(32)"/>';
+      }
+    }
+    return '<span class="poster art-' + p.id + '" aria-hidden="true"><strong>' + esc(p.brand) +
+      '</strong><svg viewBox="0 0 360 172" preserveAspectRatio="xMaxYMid slice"><g transform="translate(280 98)">' +
+      shapes + '</g></svg></span>';
   }
+
   var list = $("#cases-list");
-  list.innerHTML = PROJECTS.map(function (p, idx) {
-    var acts = '<button class="pill-btn fill sm" type="button" data-open="' + p.id + '" data-tab="info">Подробнее' + I.arrow + "</button>";
-    if (p.doc) acts += '<button class="pill-btn sm" type="button" data-open="' + p.id + '" data-tab="doc">' + I.doc + esc(p.doc.label || "Документ") + "</button>";
-    if (p.deck) acts += '<button class="pill-btn sm" type="button" data-open="' + p.id + '" data-tab="deck">' + I.deck + "Презентация</button>";
-    (p.links || []).forEach(function (l) {
-      acts += '<a class="ext-link" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + I.ext + "</a>";
-    });
-    return '<article class="case rv" id="case-' + esc(p.id) + '">' +
-      '<button class="case-cover" type="button" data-open="' + p.id + '" data-tab="info" aria-label="Подробнее о кейсе: ' + esc(p.title) + '">' +
-        coverHTML(p.cover, true, pad(idx + 1) + " / " + pad(PROJECTS.length)) + '<span class="peek">Подробнее' + I.arrow + "</span></button>" +
-      '<div class="case-body">' +
-        '<p class="case-meta"><span>' + esc(p.kicker) + "</span>" + (p.year ? "<span>" + esc(p.year) + "</span>" : "") + "</p>" +
-        "<h3>" + esc(p.title) + "</h3>" +
-        '<p class="case-role">' + esc(p.role) + "</p>" +
-        '<p class="case-sum">' + esc(p.summary) + "</p>" +
-        '<div class="case-stats">' + p.stats.map(function (s) { return "<div><b>" + esc(s.value) + "</b><span>" + esc(s.label) + "</span></div>"; }).join("") + "</div>" +
-        '<p class="case-res"><b>Результат</b>' + esc(p.result) + "</p>" +
-        '<div class="case-actions">' + acts + "</div>" +
-      "</div></article>";
+  list.innerHTML = PROJECTS.map(function (p) {
+    return '<article class="project" id="case-' + p.id + '">' + coverHTML(p) +
+      '<div class="card-copy"><p>' + esc(p.kicker) + '</p><h3><button data-open="' + p.id +
+      '" data-tab="info">' + esc(p.title) + I.ext + '</button></h3><div>' + esc(p.summary) + '</div></div></article>';
   }).join("");
+
+  function selectArea(area) {
+    var visible = 0;
+    PROJECTS.forEach(function (p) {
+      var match = area === "all" || p.areas.includes(area);
+      $("#case-" + p.id).hidden = !match;
+      if (match) visible++;
+    });
+    $("#total").textContent = pad(visible);
+    $$("[data-filter]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.filter === area));
+    });
+  }
+  $(".filters").addEventListener("click", function (event) {
+    var b = event.target.closest("[data-filter]");
+    if (b) selectArea(b.dataset.filter);
+  });
+  selectArea("all");
+
+  function comparison(rows) {
+    if (!rows) return "";
+    return '<table class="comparison"><caption>' + esc(rows[0]) + '</caption>' +
+      rows.slice(1).map(function (row, index) {
+        return '<tr>' + row.map(function (v, col) {
+          if (!index) return '<th scope="col">' + esc(v) + '</th>';
+          return !col ? '<th scope="row">' + esc(v) + '</th>' : '<td>' + esc(v) + '</td>';
+        }).join("") + '</tr>';
+      }).join("") + '</table>';
+  }
+
 
   /* ================= CASE VIEWER ================= */
   var modal = $("#modal"), mBox = $(".modal-box", modal), mScroll = $("#m-scroll"), mTabs = $("#m-tabs"), mActions = $("#m-actions");
@@ -123,13 +144,13 @@
     return '<div class="pi">' +
       '<div class="pi-main">' +
         '<p class="pi-sub">' + esc(p.summary) + "</p>" +
-        '<div class="m-stats">' + p.stats.map(function (s) { return "<div><b>" + esc(s.value) + "</b><span>" + esc(s.label) + "</span></div>"; }).join("") + "</div>" +
+        '<div class="m-stats">' + p.stats.map(function (s) { return "<div><b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></div>"; }).join("") + "</div>" +
         "<h4>Задача</h4><p>" + esc(p.task) + "</p>" +
-        "<h4>Что сделал</h4><ul>" + p.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
-        '<h4>Результат</h4><p class="pi-res">' + esc(p.result) + "</p>" +
+        "<h4>Мой вклад</h4><ul>" + p.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
+        comparison(p.table) + '<h4>Вывод</h4><p class="pi-res">' + esc(p.result) + "</p>" +
       "</div>" +
       '<aside class="pi-side">' +
-        '<div class="pi-cover">' + coverHTML(p.cover, false, pad(PROJECTS.indexOf(p) + 1) + " / " + pad(PROJECTS.length)) + "</div>" +
+        '<div class="pi-cover">' + coverHTML(p) + "</div>" +
         '<dl class="pi-facts"><div><dt>Роль</dt><dd>' + esc(p.role) + "</dd></div>" +
           (p.year ? "<div><dt>Год</dt><dd>" + esc(p.year) + "</dd></div>" : "") +
           '<div><dt>Инструменты и методы</dt><dd class="pi-tags">' + (p.tags || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</dd></div></dl>" +
@@ -208,7 +229,7 @@
     mScroll.scrollTop = 0;
     var m = tab === "doc" ? p.doc : tab === "deck" ? p.deck : null;
     mActions.innerHTML = m ? downloadBtn(m, "Скачать PDF", "fill") + openBtn(m) : "";
-    if (tab === "deck") { showSlide(1); swipe($("#stage"), function () { showSlide(slide + 1); }, function () { showSlide(slide - 1); }); }
+    if (tab === "deck" && hasPages(p.deck)) { showSlide(1); swipe($("#stage"), function () { showSlide(slide + 1); }, function () { showSlide(slide - 1); }); }
     if (tab !== "info") goal(tab + "_" + p.id);
   }
 
@@ -273,7 +294,7 @@
   groupsEl.innerHTML = CERT_GROUPS.map(function (g) {
     var items = CERTIFICATES.filter(function (c) { return c.group === g.id; });
     if (!items.length) return "";
-    return '<div class="cert-group rv"><div class="cg-head"><h3>' + esc(g.title) + "</h3><span>" + items.length + " " + plural(items.length, "сертификат", "сертификата", "сертификатов") + "</span></div>" +
+    return '<details><summary>' + esc(g.title) + ' (' + items.length + ')</summary>' +
       '<div class="cert-grid">' + items.map(function (c) {
         var i = order.push(c) - 1;
         return '<button class="cert" type="button" data-cert="' + i + '" aria-label="Открыть сертификат: ' + esc(c.issuer + ", " + c.title) + '">' +
@@ -281,10 +302,10 @@
           '<span class="cert-body"><span class="cert-issuer"><span>' + esc(c.issuer) + "</span>" + (c.year ? "<span>" + esc(c.year) + "</span>" : "") + "</span>" +
           '<span class="cert-title">' + esc(c.title) + "</span>" +
           (c.verify ? '<span class="cert-ok">' + I.check + "Проверка онлайн</span>" : "") + "</span></button>";
-      }).join("") + "</div></div>";
+      }).join("") + "</div></details>";
   }).join("");
   var hint = $("#certs-hint");
-  if (hint) hint.textContent = order.length + " " + plural(order.length, "сертификат", "сертификата", "сертификатов") + " · нажми, чтобы открыть целиком";
+  if (hint) hint.textContent = order.length + " " + plural(order.length, "сертификат", "сертификата", "сертификатов");
 
   var lb = $("#lb"), lbBox = $(".lb-box", lb), lbImg = $("#lb-img"), lbIdx = 0, lbFocus = null;
   var lbOpen = function () { return lb.classList.contains("open"); };
@@ -350,7 +371,13 @@
   };
   burger.addEventListener("click", function () { setMenu(!menu.classList.contains("open")); });
   $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
-  document.addEventListener("click", function (e) { if (menu.classList.contains("open") && !e.target.closest(".nav")) setMenu(false); });
+  document.addEventListener("click", function (e) { if (menu.classList.contains("open") && !e.target.closest("#burger")) setMenu(false); });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && menu.classList.contains("open")) {
+      setMenu(false);
+      burger.focus();
+    }
+  });
   var nav = $(".nav");
   var onScroll = function () { nav.classList.toggle("scrolled", window.scrollY > 8); };
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
@@ -367,7 +394,7 @@
   }
 
   /* ================= REVEAL ================= */
-  $$(".stats,.strengths li,.exp-card,.skills>div,.process li,.band,.foot").forEach(function (el) { el.classList.add("rv"); });
+  $$(".exp-card,.foot").forEach(function (el) { el.classList.add("rv"); });
   var items = $$(".rv");
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
