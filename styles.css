@@ -325,24 +325,20 @@ body.locked{overflow:hidden}
 .links a{font-weight:500}
 .nav-cv.pill-btn{padding:10px 20px}
 .nav-cv span,.primary span{font-size:19px;line-height:1}
-.profile{display:grid;grid-template-columns:55% 45%;align-items:center;padding:44px 0 52px}
+.profile{position:relative;padding:46px 0 42px;--photo:clamp(124px,12vw,164px)}
 .eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--green)}
 .eyebrow:before{content:"";width:31px;height:1px;background:currentColor}
-.bio h1{font:600 clamp(75px,7.2vw,108px)/.93 var(--sans);letter-spacing:-.075em;margin:28px 0}
-.bio h1 em{display:block;font:italic 500 1.24em/.83 var(--serif);letter-spacing:-.056em;margin-left:-.035em}
+.bio h1{font:600 clamp(54px,6.6vw,92px)/.93 var(--sans);letter-spacing:-.075em;margin:22px 0 24px}
+.bio h1 em{display:inline;font:italic 500 1.19em/.83 var(--serif);letter-spacing:-.056em;margin-left:-.035em}
 .tracks{font-size:clamp(16px,1.56vw,22px);font-weight:600;letter-spacing:-.035em}
-.lead{max-width:510px;margin:12px 0 26px;color:var(--text);font-size:16px;text-wrap:pretty}
+.lead{max-width:585px;margin:10px 0 22px;color:var(--text);font-size:16px;text-wrap:pretty}
 .primary{display:flex;gap:27px;align-items:center}
 .primary .pill-btn{padding:16px 25px;gap:18px}
 .direct{font-size:14px;font-weight:600}
 .direct:hover{text-decoration:underline}
-.portrait{aspect-ratio:500/460;position:relative;width:100%;isolation:isolate}
-.sun,.crop,.orbit{position:absolute}
-.sun{inset:10% 12% 0 12%;border-radius:50% 50% 48% 48%;background:#c9d8bd}
-.crop{inset:0 12%;border-radius:50% 50% 48% 48% / 0 0 44% 44%;overflow:hidden}
-.crop img{height:142%;width:auto;max-width:none;position:absolute;top:1%;left:50%;transform:translateX(-46%)}
-.orbit{inset:0;width:100%;color:#285a44;z-index:-1}
-.sun{z-index:-2}
+.portrait{position:absolute;top:50px;right:0;width:var(--photo);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#d7e2cc}
+.portrait img{height:217%;width:auto;max-width:none;position:absolute;top:6%;left:50%;transform:translateX(-44%)}
+.bio{padding-right:calc(var(--photo) + 22px)}
 .sec{padding-top:76px;scroll-margin-top:0}
 #works{border-top:1px solid var(--line);padding-top:35px}
 .project-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:18px;flex-wrap:wrap}
@@ -390,8 +386,6 @@ footer{padding-top:50px}
 @media(max-width:1000px){
   .nav-in,.links{gap:16px}
   .links a{font-size:12px}
-  .profile{grid-template-columns:56% 44%}
-  .bio h1{font-size:7.8vw}
   .lead{font-size:14px}
   .eyebrow{font-size:10px}
   #cases-list{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -401,15 +395,15 @@ footer{padding-top:50px}
   .nav-cv.pill-btn{display:flex;margin-left:auto;font-size:12px;padding:8px 14px}
   .burger{margin-left:0}
   .links{top:64px;gap:0}
-  .profile{display:flex;flex-direction:column;padding:17px 0 32px}
-  .portrait{order:-1;width:min(64%,250px);margin:0 auto 17px}
-  .bio{text-align:center;width:100%}
-  .bio h1{font-size:clamp(44px,12vw,66px);margin:14px 0 20px}
-  .eyebrow{justify-content:center;letter-spacing:.07em}
-  .eyebrow:before{display:none}
+  .profile{padding:30px 0;--photo:clamp(74px,21vw,106px)}
+  .portrait{top:60px}
+  .bio{padding:0}
+  .bio h1{font-size:clamp(39px,11vw,62px);margin:18px 0 20px;width:calc(100% - var(--photo) - 12px)}
+  .bio h1 em{display:block}
+  .eyebrow{letter-spacing:.07em}
   .tracks{font-size:clamp(12px,3.8vw,18px)}
-  .lead{font-size:14px;margin:10px auto 18px;max-width:380px}
-  .primary{justify-content:center;gap:20px}
+  .lead{font-size:14px;margin:10px 0 18px;max-width:430px}
+  .primary{gap:20px}
   .primary .pill-btn{padding:13px 18px;gap:10px;font-size:13px}
   .sec{padding-top:48px}
   #works{padding-top:24px}
