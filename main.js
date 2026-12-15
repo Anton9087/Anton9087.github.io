@@ -349,7 +349,8 @@
     var isPdf = /\.pdf$/i.test(c.file);
     $("#lb-actions").innerHTML =
       (c.verify ? '<a class="pill-btn fill sm" href="' + esc(c.verify) + '" target="_blank" rel="noopener" data-goal="cert_verify">' + I.check + "Проверить подлинность</a>" : "") +
-      '<a class="pill-btn sm" href="' + esc(c.file) + '" target="_blank" rel="noopener" data-goal="cert_file">' + I.ext + (isPdf ? "Открыть PDF" : "Открыть файл") + "</a>";
+      '<a class="pill-btn sm" href="' + esc(c.file) + '" target="_blank" rel="noopener" data-goal="cert_file">' + I.ext + (c.fileEn ? "PDF на русском" : isPdf ? "Открыть PDF" : "Открыть файл") + "</a>" +
+      (c.fileEn ? '<a class="pill-btn sm" href="' + esc(c.fileEn) + '" target="_blank" rel="noopener" data-goal="cert_file" lang="en">' + I.ext + "PDF in English</a>" : "");
     [lbIdx - 1, lbIdx + 1].forEach(function (n) { var im = new Image(); im.src = order[(n + order.length) % order.length].img; });
   }
   function openCert(i) {
