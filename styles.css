@@ -327,10 +327,8 @@ body.locked{overflow:hidden}
 .nav-cv span,.primary span{font-size:19px;line-height:1}
 .profile{position:relative;padding:46px 0 42px;--photo:clamp(124px,12vw,164px)}
 .eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--green)}
-.eyebrow:before{content:"";width:31px;height:1px;background:currentColor}
 .bio h1{font:600 clamp(54px,6.6vw,92px)/.93 var(--sans);letter-spacing:-.075em;margin:22px 0 24px}
 .bio h1 em{display:inline;font:italic 500 1.19em/.83 var(--serif);letter-spacing:-.056em;margin-left:-.035em}
-.tracks{font-size:clamp(16px,1.56vw,22px);font-weight:600;letter-spacing:-.035em}
 .lead{max-width:585px;margin:10px 0 22px;color:var(--text);font-size:16px;text-wrap:pretty}
 .primary{display:flex;gap:27px;align-items:center}
 .primary .pill-btn{padding:16px 25px;gap:18px}
@@ -366,7 +364,6 @@ body.locked{overflow:hidden}
 .card-copy button:after{position:absolute;inset:0;content:""}
 .card-copy button .i{height:22px;width:22px}
 .card-copy button:focus-visible:after{outline:2px solid var(--green);outline-offset:3px;border-radius:16px}
-.project:hover svg{transform:scale(1.055)}
 .project:hover h3{color:var(--green)}
 .card-copy div,.expert p{font-size:14px;color:var(--text);line-height:1.6}
 .expert h3{margin-bottom:10px}
@@ -401,7 +398,6 @@ footer{padding-top:50px}
   .bio h1{font-size:clamp(39px,11vw,62px);margin:18px 0 20px;width:calc(100% - var(--photo) - 12px)}
   .bio h1 em{display:block}
   .eyebrow{letter-spacing:.07em}
-  .tracks{font-size:clamp(12px,3.8vw,18px)}
   .lead{font-size:14px;margin:10px 0 18px;max-width:430px}
   .primary{gap:20px}
   .primary .pill-btn{padding:13px 18px;gap:10px;font-size:13px}
@@ -421,3 +417,59 @@ footer{padding-top:50px}
   .card-copy button{font-size:20px}
 }
 .mat-row span{min-width:0;overflow-wrap:anywhere}
+
+/* Seasonal artwork occupies the gap between navigation and the profile. */
+#winter-toggle:not([hidden]){
+  display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer
+}
+#winter-toggle[aria-pressed=true]:not([hidden]){background:#e2eee7;color:var(--green);border-color:#c4d7ca}
+#winter-toggle:hover:not([hidden]){border-color:var(--green)}
+#winter-toggle svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.winter-scene{pointer-events:none;user-select:none;height:0}
+body{isolation:isolate}
+.snow{position:fixed;inset:0;overflow:hidden;z-index:-1}
+.snow i{position:absolute;top:-18px;aspect-ratio:1;animation:snowfall linear infinite;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg fill='none' stroke='%23568382' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath id='s' d='M0-11V11M-3-8L0-5L3-8M-3 8L0 5L3 8'/%3E%3Cuse href='%23s' transform='rotate(60)'/%3E%3Cuse href='%23s' transform='rotate(-60)'/%3E%3C/g%3E%3C/svg%3E")}
+.snow i:nth-child(3n){border-radius:50%;background:#789e9a;scale:.45}
+.flight{position:relative;height:45px;overflow:hidden;color:var(--green)}
+.sleigh{position:absolute;left:0;top:3px;width:clamp(115px,14vw,166px);opacity:.84;transform:translateX(-105%);animation:pass 60s 1.2s linear infinite}
+.stride{transform-origin:28px 30px;animation:trot .68s ease-in-out infinite alternate}
+.stride.other{animation-direction:alternate-reverse}
+@keyframes trot{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+@keyframes pass{
+  0%{transform:translateX(-105%)}
+  5%{transform:translate(calc(33vw - 70%),4px) rotate(-2deg)}
+  10%{transform:translate(calc(66vw - 35%),0) rotate(1deg)}
+  15%,100%{transform:translate(101vw,3px)}
+}
+@keyframes snowfall{to{transform:translate(var(--drift),calc(100vh + 36px)) rotate(265deg)}}
+@media(max-width:1050px){
+  .nav-in,.links{gap:14px}
+  .links a{font-size:12px}
+}
+@media(max-width:760px){
+  .nav-in{gap:10px}
+  .nav-cv.pill-btn{margin-left:0}
+  #winter-toggle:not([hidden]){margin-left:auto;width:36px;height:36px}
+  #winter-toggle[hidden]+.nav-cv{margin-left:auto}
+  .snow i:nth-child(n+17){display:none}
+  .flight{height:31px}
+  .sleigh{top:0;animation-duration:44s}
+}
+@media(prefers-reduced-motion:no-preference){
+  .filters button{transition:background .22s,color .22s,border-color .22s}
+  .poster{transition:box-shadow .3s ease}
+  .project:is(:hover,:focus-within) .poster{box-shadow:0 12px 24px -16px #132f29a6}
+  .project:is(:hover,:focus-within) .poster svg{transform:scale(1.065) rotate(3deg)}
+  .project .i{transition:transform .28s}
+  .project:is(:hover,:focus-within) .i{transform:translate(2px,-2px)}
+  .m-stats b{animation:metric-enter .46s cubic-bezier(.2,.8,.25,1) backwards}
+  .m-stats div:nth-child(2) b{animation-delay:.08s}
+  .m-stats div:nth-child(3) b{animation-delay:.16s}
+}
+@keyframes metric-enter{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@media(prefers-reduced-motion:reduce),print{
+  #winter-toggle,.winter-scene{display:none!important}
+  .project:hover svg{transform:none}
+}

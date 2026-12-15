@@ -87,11 +87,38 @@
       '" data-tab="info">' + esc(p.title) + I.ext + '</button></h3><div>' + esc(p.summary) + '</div></div></article>';
   }).join("");
 
-  function selectArea(area) {
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function reveal(card, delay) {
+    if (reduced.matches || !card.animate) return;
+    if (card.entrance) card.entrance.cancel();
+    card.entrance = card.animate([
+      { opacity: 0.25, transform: "translateY(10px)" },
+      { opacity: 1, transform: "translateY(0)" }
+    ], { duration: 310, delay: delay, easing: "ease-out", fill: "backwards" });
+  }
+  var cardObserver;
+  if ("IntersectionObserver" in window) {
+    cardObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, i) {
+        if (entry.isIntersecting) {
+          cardObserver.unobserve(entry.target);
+          reveal(entry.target, (i % 3) * 55);
+        }
+      });
+    }, { threshold: 0.05 });
+    $$(".project", list).forEach(function (item) { cardObserver.observe(item); });
+  }
+
+  function selectArea(area, animate) {
     var visible = 0;
     PROJECTS.forEach(function (p) {
       var match = area === "all" || p.areas.includes(area);
-      $("#case-" + p.id).hidden = !match;
+      var card = $("#case-" + p.id);
+      card.hidden = !match;
+      if (animate && match) {
+        if (cardObserver) cardObserver.unobserve(card);
+        reveal(card, visible * 32);
+      }
       if (match) visible++;
     });
     $("#total").textContent = pad(visible);
@@ -101,7 +128,7 @@
   }
   $(".filters").addEventListener("click", function (event) {
     var b = event.target.closest("[data-filter]");
-    if (b) selectArea(b.dataset.filter);
+    if (b && b.getAttribute("aria-pressed") !== "true") selectArea(b.dataset.filter, true);
   });
   selectArea("all");
 
@@ -411,6 +438,54 @@
   /* ================= DEEP LINK ================= */
   var start = parseHash();
   if (start) openCase(start.id, start.tab, "load");
+
+  // Winter decorations are independent of project navigation and document links.
+  function setupWinter() {
+    var control = $("#winter-toggle");
+    var scene = $(".winter-scene");
+    var snow = $(".snow");
+    var preference = "portfolio.winter";
+    var media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var enabled = true;
+    try { enabled = localStorage.getItem(preference) !== "off"; } catch (e) {}
+
+    function updateSeason() {
+      var month = new Date().getMonth();
+      var inSeason = month === 11 || month < 2;
+      control.hidden = !inSeason || media.matches;
+      scene.hidden = control.hidden || !enabled;
+      control.setAttribute("aria-pressed", String(!scene.hidden));
+      control.title = enabled ? "Выключить зимние эффекты" : "Включить зимние эффекты";
+      if (scene.hidden || snow.childElementCount) return;
+      var flakes = document.createDocumentFragment();
+      for (var i = 0; i < 38; i++) {
+        var flake = document.createElement("i");
+        var duration = 16 + Math.random() * 18;
+        flake.style.left = ((i * 61.8) % 100) + "%";
+        flake.style.width = (4 + Math.random() * 9) + "px";
+        flake.style.opacity = 0.15 + Math.random() * 0.21;
+        flake.style.animationDuration = duration + "s";
+        flake.style.animationDelay = -(duration * Math.random()) + "s";
+        flake.style.setProperty("--drift", (Math.random() * 78 - 39) + "px");
+        flakes.appendChild(flake);
+      }
+      snow.appendChild(flakes);
+    }
+    control.addEventListener("click", function () {
+      enabled = !enabled;
+      try { localStorage.setItem(preference, enabled ? "on" : "off"); } catch (e) {}
+      updateSeason();
+    });
+    updateSeason();
+    if (media.addEventListener) media.addEventListener("change", updateSeason);
+    window.addEventListener("pageshow", updateSeason);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) updateSeason();
+    });
+    window.setInterval(updateSeason, 3600000);
+  }
+  setupWinter();
+
 
   /* ================= ЯНДЕКС.МЕТРИКА ================= */
   // Подключается, только когда в data.js указан номер счётчика (SITE.metrikaId)

@@ -334,8 +334,7 @@ const CERT_GROUPS = [
   { id: "practice", title: "Практика в компаниях" },
   { id: "data", title: "Данные и аналитика" },
   { id: "marketing", title: "Маркетинг и презентации" },
-  { id: "webinars", title: "Сертификаты ВШЭ" },
-  { id: "finance", title: "Финансовая грамотность" }
+  { id: "webinars", title: "Сертификаты ВШЭ" }
 ];
 const CERTIFICATES = [
   { group: "practice", issuer: "X5 Group", title: "Онлайн-практика по кейсу «Пакет»", year: "2026", note: "Дата окончания: 28.04.2026", file: "files/certs/x5-practice.pdf", img: "img/certs/x5-practice.webp", thumb: "img/certs/x5-practice-s.webp" },
@@ -356,6 +355,5 @@ const CERTIFICATES = [
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Сертификат ВШЭ №5", year: "2026", note: "«Искусство быть счастливым — или как педагогу находиться в ресурсном состоянии», 27 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-5.webp", img: "img/certs/hse-5.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Сертификат ВШЭ №6", year: "2026", note: "«Подготовка к отборочному этапу Всероссийской олимпиады школьников «Высшая проба» по профилю финансовая грамотность», 16 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-6.webp", img: "img/certs/hse-6.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Сертификат ВШЭ №7", year: "2026", note: "«Способы вовлечения потерпевших от мошенничества в противоправную деятельность», 5 ноября 2026. Доступно изображение сертификата.", file: "img/certs/hse-7.webp", img: "img/certs/hse-7.webp" },
-  { group: "webinars", issuer: "НИУ ВШЭ", title: "Сертификат ВШЭ №8", year: "2026", note: "«Финансовая перемена — навстречу успеху!», 22 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-8.webp", img: "img/certs/hse-8.webp" },
-  { group: "finance", issuer: "Банк России", title: "Личный финансовый зачёт — продвинутый уровень", year: "2026", note: "Всероссийский онлайн-зачёт по финансовой грамотности, 27 октября 2026", file: "files/БАНК РФ. Финансовая грамотность.pdf", img: "img/certs/bank-finance.webp" }
+  { group: "webinars", issuer: "НИУ ВШЭ", title: "Сертификат ВШЭ №8", year: "2026", note: "«Финансовая перемена — навстречу успеху!», 22 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-8.webp", img: "img/certs/hse-8.webp" }
 ];
