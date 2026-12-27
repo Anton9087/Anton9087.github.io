@@ -403,7 +403,7 @@ const CERT_GROUPS = [
   { id: "practice", title: "Практика в компаниях" },
   { id: "data", title: "Данные и аналитика" },
   { id: "marketing", title: "Маркетинг и презентации" },
-  { id: "webinars", title: "Вебинары НИУ ВШЭ" }
+  { id: "webinars", title: "НИУ ВШЭ" }
 ];
 const CERTIFICATES = [
   { id: "initiative", group: "events", issuer: "Центр стратегических разработок", title: "Полуфиналист конкурса студенческих инициатив", year: "2026", note: "V Всероссийский конкурс студенческих инициатив. Номинация «Платформенная экономика».", file: "files/certs/initiative.pdf", img: "img/certs/initiative.webp" },
@@ -432,5 +432,6 @@ const CERTIFICATES = [
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Искусство быть счастливым", year: "2026", note: "«Искусство быть счастливым — или как педагогу находиться в ресурсном состоянии», 27 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-5.webp", img: "img/certs/hse-5.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Подготовка к олимпиаде «Высшая проба»", year: "2026", note: "«Подготовка к отборочному этапу Всероссийской олимпиады школьников «Высшая проба» по профилю финансовая грамотность», 16 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-6.webp", img: "img/certs/hse-6.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Как мошенники вовлекают потерпевших в противоправную деятельность", year: "2026", note: "«Способы вовлечения потерпевших от мошенничества в противоправную деятельность», 5 ноября 2026. Доступно изображение сертификата.", file: "img/certs/hse-7.webp", img: "img/certs/hse-7.webp" },
-  { group: "webinars", issuer: "НИУ ВШЭ", title: "Финансовая перемена", year: "2026", note: "«Финансовая перемена — навстречу успеху!», 22 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-8.webp", img: "img/certs/hse-8.webp" }
+  { group: "webinars", issuer: "НИУ ВШЭ", title: "Финансовая перемена", year: "2026", note: "«Финансовая перемена — навстречу успеху!», 22 октября 2026. Доступно изображение сертификата.", file: "img/certs/hse-8.webp", img: "img/certs/hse-8.webp" },
+  { group: "webinars", issuer: "НИУ ВШЭ", title: "Английский язык. Результат экзамена", year: "2026", note: "English Language Integrative Exam. Выписка от 1 сентября 2026 года. На второй странице приведена шкала оценок.", file: "files/certs/hse-english.pdf", img: "img/certs/hse-english.webp" }
 ];
