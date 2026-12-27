@@ -552,9 +552,99 @@
     var scene = $(".winter-scene");
     var snow = $(".snow");
     var preference = "portfolio.winter";
-    var media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var media = reduced;
     var enabled = null;
     try { enabled = localStorage.getItem(preference); } catch (e) {}
+
+    var star = $(".tree-star");
+    var canvas = $(".fireworks");
+    var frame, timer;
+
+    // Draw only while the visitor is playing the firework sequence.
+    function clearShow() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      canvas.hidden = true;
+    }
+    function celebrate() {
+      if (!canvas.hidden || scene.hidden) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      canvas.hidden = false;
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      var scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * scale; canvas.height = h * scale;
+      ctx.scale(scale, scale);
+
+      // The canvas covers only the sky. Stagger the bursts around the moon.
+      var narrow = window.matchMedia("(max-width:760px)").matches;
+      var shells = [
+        { x: narrow ? .17 : .15, y: .49, size: .30, color: "#ffd26e", delay: 0 },
+        { x: narrow ? .79 : .82, y: .34, size: .23, color: "#83fbed", delay: .49 },
+        { x: narrow ? .36 : .48, y: .32, size: .27, color: "#ff9b80", delay: 1.08 }
+      ];
+      var start = performance.now();
+      function draw(now) {
+        var time = (now - start) / 1000;
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineCap = "round";
+        ctx.globalCompositeOperation = "lighter";
+        shells.forEach(function (shell) {
+          var t = media.matches ? .55 : time - shell.delay;
+          if (t <= 0 || t >= 1.95) return;
+          var x = shell.x * w, y = shell.y * h;
+          var reach = shell.size * Math.min(h, w * .51);
+          var radius = reach * (1 - Math.exp(-3.3 * t));
+          var fall = t * t * reach * .29;
+          var fade = Math.min(1, (1.95 - t) * .79);
+          var glow = ctx.createRadialGradient(x, y, 0, x, y, reach);
+          glow.addColorStop(0, shell.color);
+          glow.addColorStop(1, "transparent");
+          ctx.globalAlpha = .5 * Math.exp(-2.8 * t);
+          ctx.fillStyle = glow;
+          ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
+          for (var ray = 0; ray < 52; ray++) {
+            var angle = ray * Math.PI * 2 / 52 + .027 * Math.sin(ray * 7);
+            var length = (ray % 2 ? .64 : 1) * (.93 + .14 * Math.cos(ray * 4.3));
+            var dx = Math.cos(angle) * radius * length;
+            var dy = Math.sin(angle) * radius * length;
+            var tail = .16 + .8 * (1 - Math.exp(-1.6 * t));
+            ctx.globalAlpha = fade * .88;
+            ctx.beginPath();
+            ctx.moveTo(x + dx * tail, y + dy * tail + fall * tail);
+            ctx.quadraticCurveTo(x + dx * (.5 + tail / 2), y + dy * (.5 + tail / 2) + fall * tail, x + dx, y + dy + fall);
+            ctx.strokeStyle = ray % 2 ? "#ffeac1" : shell.color;
+            ctx.lineWidth = h > 180 ? 1.4 : .95;
+            ctx.stroke();
+            ctx.globalAlpha = fade * (.74 + .26 * Math.cos(ray * 5 + t * 9));
+            ctx.fillStyle = "#fffee8";
+            ctx.beginPath();
+            ctx.arc(x + dx, y + dy + fall, h > 180 ? 1.55 : 1.1, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = shell.color;
+            ctx.fillRect(x + dx * .65, y + dy * .65 + fall * .85, 1.5, 1.5);
+          }
+        });
+        if (media.matches) timer = setTimeout(clearShow, 3000);
+        else if (time < 3.1) frame = requestAnimationFrame(draw);
+        else clearShow();
+      }
+      draw(start);
+    }
+    star.addEventListener("click", celebrate);
+
+    var onScreen = true;
+    function syncMotion() {
+      var paused = !onScreen || document.hidden;
+      scene.classList.toggle("paused", paused);
+      if (paused || scene.hidden || media.matches) clearShow();
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        syncMotion();
+      }).observe($(".night"));
+    }
 
     function updateSeason() {
       var month = new Date().getMonth();
@@ -562,18 +652,23 @@
       var winter = enabled === "on" || (inSeason && enabled !== "off");
       control.hidden = false;
       scene.hidden = !winter;
+      document.body.classList.toggle("festive", winter);
+      syncMotion();
       $(".night").classList.toggle("winter", winter);
       control.setAttribute("aria-pressed", String(winter));
       control.title = winter ? "Выключить зимнее оформление" : "Включить зимнее оформление";
       $("#year").textContent = new Date().getFullYear();
       if (!winter || media.matches || snow.childElementCount) return;
       var flakes = document.createDocumentFragment();
-      for (var i = 0; i < 58; i++) {
+      for (var i = 0; i < 78; i++) {
         var flake = document.createElement("i");
-        var duration = 8 + Math.random() * 12;
+        var crystal = i % 9 === 1;
+        var size = 1.3 + Math.random() * 4.2;
+        var duration = crystal ? 19 + Math.random() * 6 : 21 - size * 2.3;
+        if (crystal) flake.className = "crystal";
         flake.style.left = ((i * 61.8) % 100) + "%";
-        flake.style.width = (2 + Math.random() * 4) + "px";
-        flake.style.opacity = 0.23 + Math.random() * 0.53;
+        flake.style.width = (crystal ? 10 + size * 1.35 : size) + "px";
+        flake.style.opacity = 0.28 + Math.random() * 0.57;
         flake.style.animationDuration = duration + "s";
         flake.style.animationDelay = -(duration * Math.random()) + "s";
         flake.style.setProperty("--drift", (Math.random() * 78 - 39) + "px");
@@ -590,7 +685,8 @@
     if (media.addEventListener) media.addEventListener("change", updateSeason);
     window.addEventListener("pageshow", updateSeason);
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) updateSeason();
+      if (document.hidden) syncMotion();
+      else updateSeason();
     });
     window.setInterval(updateSeason, 3600000);
   }

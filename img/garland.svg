@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 42" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="warm">
+   <stop stop-color="#fff5bb"/><stop offset=".18" stop-color="#ffc25e" stop-opacity=".82"/>
+   <stop offset=".48" stop-color="#ffab51" stop-opacity=".23"/><stop offset="1" stop-color="#ff923b" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="cool">
+   <stop stop-color="#eeffff"/><stop offset=".24" stop-color="#87efef" stop-opacity=".66"/>
+   <stop offset="1" stop-color="#66dffa" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ruby">
+   <stop stop-color="#ffe9cc"/><stop offset=".23" stop-color="#ff8068" stop-opacity=".8"/>
+   <stop offset="1" stop-color="#ed4753" stop-opacity="0"/>
+  </radialGradient>
+  <g id="lamp">
+   <path d="M-1.6 0h3.2v4h-3.2Z" fill="#a58661"/>
+   <ellipse cy="6" rx="2.7" ry="3.9" fill="currentColor"/>
+   <ellipse cy="6" rx="1.25" ry="2.4" fill="#ffffec"/>
+  </g>
+  <g id="a"><circle cy="6" r="15" fill="url(#warm)"/><use href="#lamp" color="#ffcc72"/></g>
+  <g id="b"><circle cy="6" r="14" fill="url(#cool)"/><use href="#lamp" color="#91f2f3"/></g>
+  <g id="c"><circle cy="6" r="14" fill="url(#ruby)"/><use href="#lamp" color="#ff8477"/></g>
+ </defs>
+ <path d="M-5 -2Q120 44 240 0Q360 34 485 -2" stroke="#fddc98" stroke-opacity=".46" stroke-width="1" fill="none"/>
+ <use href="#a" transform="translate(20 6) rotate(12)"/>
+ <use href="#a" transform="translate(52 15) rotate(9)"/>
+ <use href="#c" transform="translate(86 20) rotate(5)"/>
+ <use href="#a" transform="translate(120 21) scale(1.13)"/>
+ <use href="#a" transform="translate(154 20) rotate(-5)"/>
+ <use href="#b" transform="translate(188 15) rotate(-10)"/>
+ <use href="#a" transform="translate(220 7) rotate(-17)"/>
+ <use href="#a" transform="translate(260 5) rotate(12)"/>
+ <use href="#b" transform="translate(292 11) rotate(8)"/>
+ <use href="#a" transform="translate(326 15) rotate(5)"/>
+ <use href="#a" transform="translate(360 16)"/>
+ <use href="#c" transform="translate(394 15) rotate(-6)"/>
+ <use href="#a" transform="translate(428 11) rotate(-9)"/>
+ <use href="#a" transform="translate(460 5) rotate(-16)"/>
+</svg>

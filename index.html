@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/montserrat-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261227c">
+<link rel="stylesheet" href="styles.css?v=20261227lights">
 </head>
 <body id="top">
 <a class="skip" href="#works">К кейсам</a>
@@ -51,42 +51,6 @@
 <main>
   <section class="night" aria-labelledby="name">
     <div class="sky" aria-hidden="true"></div>
-    <div class="winter-scene" aria-hidden="true" hidden>
-    <div class="landscape"></div>
-    <div class="snow"></div>
-    <div class="flight">
-      <svg class="sleigh" viewBox="0 0 310 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <g id="reindeer">
-            <path d="M12 30Q6 29 5 23L14 26Q22 21 35 25Q43 25 46 14L52 9Q56 8 59 12L66 13Q67 17 61 18L55 18L50 21Q47 36 39 36L24 34Q14 39 12 30Z"/>
-            <g stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path stroke-width="2.2" d="M53 12Q41 7 42 1M49 10L47 2M45 6L38 4M55 11L55 3M55 7L59 3"/>
-              <path class="stride" stroke-width="3.1" d="M18 29L11 37L1 39M40 31L52 30L61 36"/>
-              <path class="stride other" stroke-width="2.8" d="M21 31L17 39L7 46M40 32L49 38L41 44"/>
-            </g>
-            <path d="M49 14L41 11Q43 17 49 17Z"/>
-            <path d="M46 19L53 22L51 25L44 22Z" fill="#b63f32"/>
-            <circle cx="65" cy="14" r="2.5" fill="#b63f32"/>
-          </g>
-        </defs>
-        <g transform="translate(2 3)">
-          <path d="M7 39Q-2 23 14 17L9 11L22 12L19 17Q31 18 31 39Z"/>
-          <path fill="#ad3b32" d="M22 39Q22 23 33 19L42 20L47 27L58 24L60 28L45 35L46 42Z"/>
-          <circle cx="37" cy="15" r="8"/>
-          <path d="M26 14Q41 -3 45 12L28 16Z" fill="#ad3b32"/>
-          <circle cx="25" cy="15" r="2.6" fill="#ad3b32"/>
-          <path fill="#fff6e1" d="M37 18Q44 21 46 16Q47 24 40 27L35 23Z"/>
-          <path d="M2 32Q27 40 51 35Q58 35 64 29L68 30Q62 49 46 49H18Q9 48 2 32Z"/>
-          <path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M20 48L16 54M48 47L54 54M7 54H60Q69 54 72 47"/>
-          <path fill="none" stroke="currentColor" stroke-width="1.4" d="M57 25Q91 47 130 26Q166 42 205 20Q240 36 280 15"/>
-        </g>
-        <use href="#reindeer" x="85" y="12"/>
-        <use href="#reindeer" x="160" y="7"/>
-        <use href="#reindeer" x="235" y="2"/>
-      </svg>
-    </div>
-  </div>
-
   <div class="profile wrap">
     <div class="bio">
       <div class="eyebrow">
@@ -101,6 +65,111 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3 2 10.6q-1.6.7.2 1.4l4.7 1.5 10.7-6.8q.6-.4.3.2l-8.6 8 .1 4.4q0 .7.7.1l2.5-2.5 5.2 3.8q1.2.7 1.6-.9L22.5 4Q22.7 2.4 21 3Z"/></svg>Telegram</a>
       </div>
     </div>
+    </div>
+    <div class="winter-scene" hidden>
+      <svg class="aurora" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="veil" x2="0.15" y2="1">
+            <stop stop-color="#6574fe" stop-opacity="0"/>
+            <stop offset=".6" stop-color="#807fff" stop-opacity=".25"/>
+            <stop offset="1" stop-color="#52ffdc" stop-opacity=".85"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#veil)" d="M60 10H1000V124C740 32 585 256 376 184S136 16 60 167Z"/>
+        <path fill="url(#veil)" opacity=".73" d="M290 0H1000V60C750 10 565 144 465 125S365 50 290 80Z"/>
+      </svg>
+      <div class="landscape">
+        <svg class="village" viewBox="0 0 1100 490" aria-hidden="true">
+          <defs>
+            <radialGradient id="hearth">
+              <stop stop-color="#fff3ab" stop-opacity=".85"/>
+              <stop offset=".35" stop-color="#ffc667" stop-opacity=".58"/>
+              <stop offset="1" stop-color="#ffba61" stop-opacity="0"/>
+            </radialGradient>
+            <g id="glint">
+              <circle r="25" fill="url(#hearth)"/>
+              <path d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="#ffffef"/>
+            </g>
+            <path id="plume" d="M642 193C630 174 674 170 667 152S649 132 690 110"/>
+          </defs>
+          <g class="smoke" fill="none" stroke="#e4f6ff" stroke-linecap="round">
+            <use href="#plume"/><use href="#plume"/>
+          </g>
+          <g class="hearth">
+            <circle cx="551" cy="279" r="44" fill="url(#hearth)"/>
+            <circle cx="520" cy="332" r="43" fill="url(#hearth)"/>
+            <circle cx="628" cy="332" r="42" fill="url(#hearth)"/>
+            <ellipse cx="551" cy="369" rx="72" ry="15" fill="url(#hearth)"/>
+          </g>
+          <g class="twinkle">
+            <use href="#glint" x="735" y="286"/><use href="#glint" x="800" y="361"/>
+            <use href="#glint" x="760" y="192"/><use href="#glint" x="505" y="258"/>
+            <use href="#glint" x="449" y="120"/><use href="#glint" x="896" y="169"/>
+          </g>
+          <g class="twinkle second">
+            <use href="#glint" x="716" y="354"/><use href="#glint" x="787" y="253"/>
+            <use href="#glint" x="759" y="328"/><use href="#glint" x="636" y="307"/>
+            <use href="#glint" x="489" y="419"/><use href="#glint" x="855" y="78"/>
+          </g>
+        </svg>
+        <button type="button" class="tree-star" aria-label="Запустить новогодний салют">
+          <span aria-hidden="true">Запустить салют</span>
+        </button>
+      </div>
+      <div class="snow" aria-hidden="true"></div>
+      <canvas class="fireworks" aria-hidden="true" hidden></canvas>
+      <div class="flight" aria-hidden="true">
+        <div class="sleigh">
+          <svg viewBox="-145 -10 460 88" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="runner" x2=".16" y2="1">
+                <stop stop-color="#fffbc1"/><stop offset="1" stop-color="#ffbd58"/>
+              </linearGradient>
+              <g id="reindeer" fill="#552f36">
+                <g stroke="#40263a" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="stride back" stroke-width="3.3" d="M20 31L11 38L0 40"/>
+                  <path class="stride front" stroke-width="3.2" d="M40 31L51 29L62 34"/>
+                  <path class="stride back other" stroke-width="3" d="M24 32L19 39L10 47"/>
+                  <path class="stride front other" stroke-width="3" d="M41 32L49 39L40 44"/>
+                </g>
+                <path d="M12 30Q6 29 5 23L14 26Q22 21 35 25Q43 25 46 14L52 9Q56 8 59 12L66 13Q67 17 61 18L55 18L50 21Q47 36 39 36L24 34Q14 39 12 30Z"/>
+                <path d="M14 26Q17 30 12 30L5 23Z M46 31L55 18L50 20Z" fill="#fee4bf"/>
+                <path stroke="#f8cc8a" stroke-width="2.4" fill="none" stroke-linecap="round" d="M53 12Q41 7 42 1M49 10L47 2M45 6L38 4M55 11L55 3M55 7L59 3"/>
+                <path d="M49 14L40 11Q43 17 49 17Z"/>
+                <path d="M46 18L53 22L51 26L44 22Z" fill="#f94133"/>
+                <circle cx="50" cy="26" r="2.3" fill="#ffe17b"/>
+                <circle cx="56" cy="13" r="1.1" fill="#fff5cc"/>
+              </g>
+              <path id="dust" fill="ivory" d="M0 -7L1 -1L6 0L1 1L0 7L-1 1L-6 0L-1 -1Z"/>
+              <linearGradient id="trail"><stop stop-color="#ffcb64" stop-opacity="0"/><stop offset="1" stop-color="#ffe39d"/></linearGradient>
+            </defs>
+            <path fill="url(#trail)" d="M-145 65Q-48 38 16 55Q-46 46 -145 65M-120 36Q-90 52 13 54Q-97 56 -120 36"/>
+            <g class="dust">
+              <use href="#dust" x="-14" y="45"/><use href="#dust" x="-44" y="55"/>
+              <use href="#dust" x="-79" y="39"/><use href="#dust" x="-110" y="58"/>
+            </g>
+            <path stroke="url(#trail)" stroke-linecap="round" stroke-width="3.5" stroke-dasharray=".1 17" fill="none" d="M-144 52Q-60 71 8 49M-135 35Q-76 21 10 58M-103 61Q-27 21 -10 41"/>
+            <g transform="translate(2 3)">
+              <path d="M7 39Q-2 23 14 17L9 11L22 12L19 17Q31 18 31 39Z" fill="#d58a45"/>
+              <path d="M12 17H20" stroke="#ffedac" stroke-width="3"/>
+              <path fill="#d83033" d="M22 39Q22 23 33 19L42 20L47 27L58 24L60 28L45 35L46 42Z"/>
+              <circle cx="37" cy="15" r="8" fill="#ffc48e"/>
+              <path d="M25 14Q41 -3 45 12L31 12Z" fill="#e83935"/>
+              <path stroke="white" stroke-width="3.6" d="M30 13L46 12"/>
+              <circle cx="24" cy="15" r="3" fill="white"/>
+              <path fill="#fff6e1" d="M31 13Q38 22 46 16Q48 24 40 27L34 23Z"/>
+              <path d="M2 32Q27 40 51 35Q58 35 64 29L68 30Q62 49 46 49H18Q9 48 2 32Z" fill="#ae142c" stroke="#ffd889" stroke-width="1.4"/>
+              <path fill="none" stroke="url(#runner)" stroke-width="3" stroke-linecap="round" d="M20 48L16 54M48 47L54 54M7 54H60Q69 54 72 47"/>
+              <path fill="none" stroke="#fff1b1" stroke-width="1.6" d="M57 25Q91 47 130 26Q166 42 205 20Q240 36 280 15"/>
+            </g>
+            <use href="#reindeer" x="85" y="12"/>
+            <use href="#reindeer" x="160" y="7"/>
+            <use href="#reindeer" x="235" y="2"/>
+            <circle cx="300" cy="16" r="11" fill="url(#hearth)"/>
+            <circle cx="300" cy="16" r="3.4" fill="#ff543d"/>
+          </svg>
+        </div>
+      </div>
     </div>
     <svg class="snowbank" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true"><path fill="#cedff6" d="M0 24Q105 6 300 37T736 41T1105 38T1440 25V62H0Z"/><path fill="currentColor" d="M0 29Q134 11 310 41T727 46Q885 16 1079 43T1440 23V62H0Z"/></svg>
   </section>
@@ -250,6 +319,6 @@
 </div>
 
 <script src="data.js?v=20261227en"></script>
-<script src="main.js?v=20261227b"></script>
+<script src="main.js?v=20261227lights"></script>
 </body>
 </html>
