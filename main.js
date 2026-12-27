@@ -70,7 +70,24 @@
       '<linearGradient id="side" x1=".2" y1="1" x2="1" y2=".1"><stop class="base"/><stop offset=".48" class="shade"/><stop offset=".83" class="base"/><stop offset="1" class="tint"/></linearGradient>' +
       '<linearGradient id="white" x2=".7" y2="1"><stop stop-color="white"/><stop offset=".72" stop-color="white"/><stop offset="1" class="tint"/></linearGradient></defs>';
     var shape = '';
-    if (p.id === 'vtb') {
+    if (p.id === "kept") {
+      shape = '<g stroke-linejoin="round"><path class="side" d="M37 106h129l-6 10H41Z"/>' +
+        '<path fill="none" stroke="url(#face)" stroke-width="8" d="M55 114v36m24-36v38m48-38v38m23-38v36"/>' +
+        '<path fill="none" stroke="#d7ddff" stroke-width="3" d="m55 116 24 30m0-30-24 30m72-30 23 30m0-30-23 30"/>' +
+        '<path class="side" d="M103 18h10l20 78h-13Z"/><path fill="none" stroke="url(#white)" stroke-width="5" d="m76 98 21-81h7l17 81M94 41h15M88 64h26"/>' +
+        '<path fill="none" stroke="#ecf1ff" stroke-width="2.5" d="m95 41 18 23-28 25m24-48L88 64l31 25"/>' +
+        '<path fill="none" stroke="#ffe2a1" stroke-width="4" d="M99 18V8m33 87V59l40-23 6 8-46 26"/>' +
+        '<path stroke="#ffd681" stroke-width="2" d="M173 44v31m-3 0h6"/><path d="M43 69h36v29H43Z"/><path d="M79 69h6v25h-6Z" class="side"/>' +
+        '<path d="M48 75h25v6H48Z" fill="#613992"/><path d="M26 92h151v15H26Z"/><path d="M32 98h136" stroke="#ffe59e" stroke-width="5" stroke-dasharray="8 5"/>' +
+        '<path d="M6 144q23-9 49-2t55 1 77 2q-34 0-60 8t-62 0-59-9" opacity=".94"/><path d="M37 156q29 8 64 1t62-1q-36 0-58 6t-68-6" fill="#d0edff"/></g>';
+    } else if (p.id === "ais") {
+      shape = '<g transform="rotate(-11 100 80)" stroke-linejoin="round">' +
+        '<path class="side" d="M46 70v49q58 43 110 0V70Z"/><path d="M46 69v44q55 38 110 0V69Z"/>' +
+        '<path class="side" d="m8 63 94-37 90 37v11l-91 39L8 74Z"/><path d="m8 63 94-40 90 40-91 39Z"/>' +
+        '<path d="M100 62 39 76v36" fill="none" stroke="#ffd070" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="101" cy="61" rx="10" ry="5" fill="#ffdfa1"/><path d="M39 110q-8 9-10 33 10 5 20 0-2-24-10-33" fill="#ffc756"/><circle cx="39" cy="110" r="6" fill="#ffe89c"/></g>';
+    } else if (p.id === 'vtb') {
+
       shape = '<g transform="rotate(-16 98 82)"><rect x="10" y="23" width="145" height="96" rx="15" class="side"/><rect x="10" y="18" width="145" height="96" rx="15"/><path d="M11 40h143v18H11z" class="side"/><path d="M25 92h36m8 0h17" stroke="white" stroke-width="5" stroke-linecap="round"/></g>' +
         '<g transform="rotate(13 140 107)"><circle cx="145" cy="111" r="44" class="side"/><circle cx="139" cy="107" r="44"/><circle cx="139" cy="107" r="36" fill="none" stroke-width="2"/><path d="M132 127V86h13a11 11 0 0 1 0 22h-20m0 9h23" stroke="white" stroke-width="7" stroke-linecap="round" fill="none"/></g>';
     } else if (p.id === "vk") {
@@ -93,12 +110,25 @@
   }
 
   var list = $("#cases-list");
+  function demoLink(p) {
+    return '<a class="try-demo" href="' + esc(p.demo) + '" target="_blank" rel="noopener" data-goal="demo_open">Открыть прототип' + I.ext + '</a>';
+  }
+  function cardActions(p) {
+    function quick(tab, icon, title) {
+      return '<button type="button" data-open="' + p.id + '" data-tab="' + tab +
+        '" aria-label="' + esc(title + " · " + p.brand) + '">' + icon + esc(title) + '</button>';
+    }
+    var actions = p.demo ? demoLink(p) : "";
+    if (p.deck) actions += quick("deck", I.deck, "Презентация");
+    if (p.doc) actions += quick("doc", I.doc, p.doc.label || "Документ");
+    if (!actions) actions = quick("info", I.arrow, "Разбор кейса");
+    return '<div class="card-actions">' + actions + '</div>';
+  }
   list.innerHTML = PROJECTS.map(function (p) {
     return '<article class="project" id="case-' + p.id + '">' + coverHTML(p) +
       '<div class="card-copy"><p>' + esc(p.kicker) + '</p><h3><button data-open="' + p.id +
-      '" data-tab="info">' + esc(p.title) + I.ext + '</button></h3><div>' + esc(p.summary) + '</div></div></article>';
+      '" data-tab="info">' + esc(p.title) + I.ext + '</button></h3><div>' + esc(p.summary) + '</div></div>' + cardActions(p) + '</article>';
   }).join("");
-
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   function reveal(card, delay) {
     if (reduced.matches || !card.animate) return;
@@ -133,7 +163,7 @@
       }
       if (match) visible++;
     });
-    $("#case-kept").hidden = area !== "all";
+    list.classList.toggle("showcase", area === "all");
     $("#total").textContent = visible;
     $$("[data-filter]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.filter === area));
@@ -174,13 +204,19 @@
     }).join("");
   }
 
+  function caseActions(p) {
+    var proof = CERTIFICATES.find(function (item) { return item.id === (p.certificate || p.id); });
+    var actions = p.demo ? demoLink(p) : "";
+    if (proof) actions += '<a class="pill-btn sm proof-link" href="' + esc(proof.file) +
+      '" target="_blank" rel="noopener" data-goal="cert_file">' +
+      (p.id === "vk" ? "Диплом участника" : "Сертификат") + I.ext + '</a>';
+    return actions;
+  }
+
   function panelInfo(p) {
     var mats = "";
     if (p.doc) mats += '<button class="mat-row" type="button" data-goto="doc">' + I.doc + "<span>" + esc(p.doc.label || "Документ кейса") + "<small>" + (hasPages(p.doc) ? pagesWord(p.doc.pages) + ", " : "") + "можно скачать в PDF</small></span>" + I.arrow + "</button>";
     if (p.deck) mats += '<button class="mat-row" type="button" data-goto="deck">' + I.deck + "<span>Презентация<small>" + (hasPages(p.deck) ? slidesWord(p.deck.pages) + ", " : "") + "можно скачать в PDF</small></span>" + I.arrow + "</button>";
-    var proof = CERTIFICATES.find(function (item) { return item.id === p.id; });
-    if (proof) mats += '<a class="mat-row" href="' + esc(proof.file) + '" target="_blank" rel="noopener" data-goal="cert_file">' + I.doc + '<span>' +
-      (p.id === "vk" ? "Диплом участника" : "Сертификат") + '<small>Открыть PDF</small></span>' + I.ext + '</a>';
     (p.links || []).forEach(function (l) {
       mats += '<a class="mat-row" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + I.ext + "<span>" + esc(l.label) + "<small>" + esc(l.href.replace(/^https?:\/\//, "")) + "</small></span>" + I.ext + "</a>";
     });
@@ -189,8 +225,8 @@
         '<p class="pi-sub">' + esc(p.summary) + "</p>" +
         '<div class="m-stats">' + p.stats.map(function (s) { return "<div><b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></div>"; }).join("") + "</div>" +
         "<h4>Задача</h4><p>" + esc(p.task) + "</p>" +
-        "<h4>Мой вклад</h4><ul>" + p.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
-        comparison(p.table) + '<h4>Вывод</h4><p class="pi-res">' + esc(p.result) + "</p>" +
+        "<h4>" + esc(p.workLabel || "Мой вклад") + "</h4><ul>" + p.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
+        comparison(p.table) + '<h4>' + esc(p.resultLabel || 'Вывод') + '</h4><p class="pi-res">' + esc(p.result) + "</p>" +
       "</div>" +
       '<aside class="pi-side">' +
         '<div class="pi-cover">' + coverHTML(p) + "</div>" +
@@ -208,8 +244,9 @@
         '<div class="panel-foot">' + downloadBtn(d, "Скачать PDF", "fill sm") + openBtn(d, "sm") + "</div>";
     }
     var h = '<div class="pages">';
+    if (d.appendix) h += '<div class="doc-index"><span>Слайды и пояснения · 1–19</span><button type="button" data-jump="' + d.appendix + '">К таблицам · 20–26 ↓</button></div>';
     for (var k = 1; k <= d.pages; k++) {
-      h += '<figure class="page"><img src="' + esc(pageSrc(d, k)) + '" alt="' + esc(p.title) + ", страница " + k + " из " + d.pages + '" width="1100" height="1556"' + (k > 2 ? ' loading="lazy"' : "") + " decoding=\"async\"><figcaption>" + k + " / " + d.pages + "</figcaption></figure>";
+      h += '<figure class="page" id="doc-page-' + k + '"><a href="' + esc(d.file) + '#page=' + k + '" target="_blank" rel="noopener" title="Открыть страницу в PDF"><img src="' + esc(pageSrc(d, k)) + '" alt="' + esc(p.title) + ", страница " + k + " из " + d.pages + '" width="1100" height="1556"' + (k > 2 ? ' loading="lazy"' : "") + " decoding=\"async\"></a><figcaption>" + k + " / " + d.pages + "</figcaption></figure>";
     }
     return h + '</div><div class="panel-foot">' + downloadBtn(d, "Скачать PDF", "fill sm") + openBtn(d, "sm") + "</div>";
   }
@@ -225,10 +262,10 @@
       th += '<button class="thumb" type="button" data-slide="' + k + '" aria-label="Слайд ' + k + '"><img src="' + esc(pageSrc(d, k)) + '" alt="" loading="lazy" decoding="async"></button>';
     }
     return '<div class="deck"><div class="deck-in">' +
-      '<div class="stage" id="stage"><img id="slide-img" alt="" width="1600" height="900">' +
+      '<div class="stage" id="stage"><a id="slide-original" target="_blank" rel="noopener" title="Открыть слайд в PDF"><img id="slide-img" alt="" width="1600" height="900"></a>' +
         '<button class="s-nav prev" type="button" data-step="-1" aria-label="Предыдущий слайд">' + I.prev + "</button>" +
         '<button class="s-nav next" type="button" data-step="1" aria-label="Следующий слайд">' + I.next + "</button></div>" +
-      '<div class="deck-bar"><p class="counter" id="counter" aria-live="polite"></p><p class="deck-hint">Листай стрелками или свайпом</p></div>' +
+      '<div class="deck-bar"><p class="counter" id="counter" aria-live="polite"></p><p class="deck-hint">Нажмите на слайд, чтобы открыть PDF</p></div>' +
       '<div class="thumbs" id="thumbs">' + th + "</div></div></div>" + slideList(p, d);
   }
 
@@ -236,7 +273,7 @@
   function slideList(p, d) {
     var h = '<div class="slide-list">';
     for (var k = 1; k <= d.pages; k++) {
-      h += '<figure class="slide-item"><img src="' + esc(pageSrc(d, k)) + '" alt="' + esc(p.title) + ", слайд " + k + " из " + d.pages + '" width="1600" height="900" loading="lazy" decoding="async"><figcaption>' + k + " / " + d.pages + "</figcaption></figure>";
+      h += '<figure class="slide-item"><a href="' + esc(d.file) + '#page=' + k + '" target="_blank" rel="noopener"><img src="' + esc(pageSrc(d, k)) + '" alt="' + esc(p.title) + ", слайд " + k + " из " + d.pages + '" width="1600" height="900" loading="lazy" decoding="async"></a><figcaption>' + k + " / " + d.pages + "</figcaption></figure>";
     }
     return h + '</div><div class="panel-foot slide-foot">' + downloadBtn(d, "Скачать PDF", "fill sm") + openBtn(d, "sm") + "</div>";
   }
@@ -246,6 +283,7 @@
     slide = Math.max(1, Math.min(d.pages, k));
     var img = $("#slide-img"); if (!img) return;
     img.src = pageSrc(d, slide);
+    $("#slide-original").href = d.file + "#page=" + slide;
     img.alt = cur.title + ", слайд " + slide + " из " + d.pages;
     $("#counter").innerHTML = pad(slide) + " <span>/ " + pad(d.pages) + "</span>";
     $(".s-nav.prev", mScroll).disabled = slide === 1;
@@ -272,7 +310,7 @@
     mScroll.innerHTML = tab === "doc" ? panelDoc(p) : tab === "deck" ? panelDeck(p) : panelInfo(p);
     mScroll.scrollTop = 0;
     var m = tab === "doc" ? p.doc : tab === "deck" ? p.deck : null;
-    mActions.innerHTML = m ? downloadBtn(m, "Скачать PDF", "fill") + openBtn(m) : "";
+    mActions.innerHTML = m ? downloadBtn(m, "Скачать PDF", "fill") + openBtn(m) : caseActions(p);
     if (tab === "deck" && hasPages(p.deck)) { showSlide(1); swipe($("#stage"), function () { showSlide(slide + 1); }, function () { showSlide(slide - 1); }); }
     if (tab !== "info") goal(tab + "_" + p.id);
   }
@@ -333,6 +371,12 @@
   mTabs.addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) { setTab(b.dataset.tab); setHash(caseHash(cur.id, curTab), false); } });
   modal.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) { closeCase(); return; }
+    var jump = e.target.closest("[data-jump]");
+    if (jump) {
+      var page = $("#doc-page-" + jump.dataset.jump, mScroll);
+      if (page) { page.tabIndex = -1; page.focus({preventScroll:true}); page.scrollIntoView({block:"start"}); }
+      return;
+    }
     var g = e.target.closest("[data-goto]"); if (g) { setTab(g.dataset.goto); setHash(caseHash(cur.id, curTab), false); return; }
     var st = e.target.closest("[data-step]"); if (st) { showSlide(slide + +st.dataset.step); return; }
     var th = e.target.closest("[data-slide]"); if (th) { showSlide(+th.dataset.slide); }
@@ -427,15 +471,6 @@
     if (!isOpen()) document.body.classList.remove("locked");
     if (lbFocus && lbFocus.focus) lbFocus.focus({ preventScroll: true });
   }
-  $("[data-proof]").addEventListener("click", function (e) {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    var id = this.dataset.proof;
-    var index = order.findIndex(function (entry) { return entry.id === id; });
-    if (index < 0) return;
-    e.preventDefault();
-    if (lookup.value) { lookup.value = ""; filterCerts(); }
-    openCert(index);
-  });
   groupsEl.addEventListener("click", function (e) { var b = e.target.closest("[data-cert]"); if (b) openCert(+b.dataset.cert); });
   lb.addEventListener("click", function (e) {
     if (e.target.closest("[data-lb-close]")) { closeCert(); return; }
