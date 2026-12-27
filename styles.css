@@ -117,6 +117,7 @@ em{font-style:italic;color:var(--green)}
 /* ---------- case viewer (modal) ---------- */
 body.locked{overflow:hidden}
 .modal,.lb{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s}
+.modal:not(.open),.lb:not(.open){pointer-events:none}
 .modal.open,.lb.open{visibility:visible;opacity:1}
 .modal-back,.lb-back{position:absolute;inset:0;background:rgba(29,28,26,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .modal-box{position:relative;width:min(1120px,100%);height:calc(100vh - 48px);height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--bg);border-radius:18px;overflow:hidden;transform:translateY(20px) scale(.985);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
