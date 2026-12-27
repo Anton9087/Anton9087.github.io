@@ -331,14 +331,16 @@ const PROJECTS = [
 ];
 
 const CERT_GROUPS = [
+  { id: "events", title: "Конкурсы и школы" },
   { id: "practice", title: "Практика в компаниях" },
   { id: "data", title: "Данные и аналитика" },
   { id: "marketing", title: "Маркетинг и презентации" },
-  { id: "events", title: "Кейс-чемпионаты и школы" },
   { id: "webinars", title: "Вебинары НИУ ВШЭ" }
 ];
 const CERTIFICATES = [
-  { group: "practice", issuer: "X5 Group", title: "Онлайн-практика по кейсу «Пакет»", year: "2026", note: "Дата окончания: 28.04.2026", file: "files/certs/x5-practice.pdf", img: "img/certs/x5-practice.webp", thumb: "img/certs/x5-practice-s.webp" },
+  { id: "initiative", group: "events", issuer: "Центр стратегических разработок", title: "Полуфиналист конкурса студенческих инициатив", year: "2026", note: "V Всероссийский конкурс студенческих инициатив. Номинация «Платформенная экономика».", file: "files/certs/initiative.pdf", img: "img/certs/initiative.webp" },
+  { id: "kept", group: "events", issuer: "Kept и кейс-клуб РГУ нефти и газа имени И. М. Губкина", title: "Всероссийский кейс-чемпионат Kept", year: "2026", note: "Сертификат участника. Чемпионат проходил с 28 октября по 18 ноября 2026 года.", file: "files/certs/kept.pdf", img: "img/certs/kept.webp" },
+  { id: "x5", group: "practice", issuer: "X5 Group", title: "Онлайн-практика по кейсу «Пакет»", year: "2026", note: "Дата окончания: 28.04.2026", file: "files/certs/x5-practice.pdf", img: "img/certs/x5-practice.webp", thumb: "img/certs/x5-practice-s.webp" },
   { group: "practice", issuer: "Альфа-Банк", title: "Онлайн-практика «Анализ данных»", year: "2025", note: "", file: "files/certs/alfa-practice.png", img: "img/certs/alfa-practice.webp", thumb: "img/certs/alfa-practice-s.webp" },
   { group: "practice", issuer: "Технологии Доверия", title: "«ТеДо-Сфера: управление талантами компании»", year: "2026", note: "Программа по управленческому консалтингу, 27 июля – 7 августа 2026", file: "files/certs/tedo.pdf", img: "img/certs/tedo.webp", thumb: "img/certs/tedo-s.webp" },
   { group: "practice", issuer: "Альфа-Банк", title: "Продуктовый менеджмент", year: "2026", note: "Обучение завершено 28.10.2026", file: "files/Альфа-Б. Продуктовый менеджмент.pdf", img: "img/certs/alfa-product.webp" },
@@ -350,7 +352,7 @@ const CERTIFICATES = [
   { group: "marketing", issuer: "IBM SkillsBuild", title: "Digital Marketing", year: "2026", note: "Выдан 09.10.2026", file: "files/certs/ibm-digital-marketing.pdf", img: "img/certs/ibm-digital-marketing.webp", thumb: "img/certs/ibm-digital-marketing-s.webp", verify: "https://www.credly.com/go/M7HQTPQU" },
   { group: "marketing", issuer: "VK Education", title: "«Новые медиа: SMM и digital-маркетинг»", year: "2026", note: "72 академических часа, 42 занятия", file: "files/certs/vk-smm.pdf", img: "img/certs/vk-smm.webp", thumb: "img/certs/vk-smm-s.webp" },
   { group: "marketing", issuer: "Stepik", title: "Дизайн презентаций", year: "2026", note: "Выдан 06.10.2026", file: "files/certs/stepik-design.pdf", img: "img/certs/stepik-design.webp", thumb: "img/certs/stepik-design-s.webp", verify: "https://stepik.org/cert/3360898" },
-  { group: "events", issuer: "VK", title: "VK Case Champ 2026", year: "2026", note: "Диплом участника кейс-чемпионата.", file: "files/certs/vk-champ.pdf", img: "img/certs/vk-champ.webp" },
+  { id: "vk", group: "events", issuer: "VK", title: "VK Case Champ 2026", year: "2026", note: "Диплом участника кейс-чемпионата.", file: "files/certs/vk-champ.pdf", img: "img/certs/vk-champ.webp" },
   { group: "events", issuer: "НИУ ВШЭ", title: "Школа социальных проектов", year: "2026", note: "Образовательный выезд с 20 по 23 ноября 2026 года.", file: "files/certs/hse-social.pdf", img: "img/certs/hse-social.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "ИИ-сервисы для работы с современными текстами", year: "2026", note: "Вебинар, 24 ноября 2026 года.", file: "files/certs/hse-11.pdf", img: "img/certs/hse-11.webp" },
   { group: "webinars", issuer: "НИУ ВШЭ", title: "Профилактика преступлений в сфере ИКТ", year: "2026", note: "Вебинар, 1 декабря 2026 года.", file: "files/certs/hse-12.pdf", img: "img/certs/hse-12.webp" },

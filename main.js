@@ -62,22 +62,34 @@
   };
 
   /* ================= CASES ================= */
-  // Abstract illustrations are decorative, not quantitative charts.
+  // Inline artwork is decorative. Unique paint IDs allow a second copy in the dialog.
+  var artId = 0;
   function coverHTML(p) {
-    var shapes = "";
-    for (var i = 0; i < 13; i++) {
-      var angle = i * 14;
-      if (p.id === "vtb" || p.id === "fin") {
-        shapes += '<rect x="-76" y="-62" width="154" height="108" rx="8" transform="translate(' + (i*5-31) + ' ' + (42-i*6) + ') skewY(-21)"/>';
-      } else if (p.id === "vk" || p.id === "ozon") {
-        shapes += '<ellipse rx="101" ry="38" transform="rotate(' + angle + ')"/>';
-      } else {
-        shapes += '<ellipse rx="56" ry="89" transform="translate(' + (i*9-50) + ' ' + (32-i*6) + ') rotate(32)"/>';
+    var uid = "gloss-" + (++artId);
+    var paints = '<defs><linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".38" class="tint"/><stop offset="1" class="base"/></linearGradient>' +
+      '<linearGradient id="side" x1=".2" y1="1" x2="1" y2=".1"><stop class="base"/><stop offset=".48" class="shade"/><stop offset=".83" class="base"/><stop offset="1" class="tint"/></linearGradient>' +
+      '<linearGradient id="white" x2=".7" y2="1"><stop stop-color="white"/><stop offset=".72" stop-color="white"/><stop offset="1" class="tint"/></linearGradient></defs>';
+    var shape = '';
+    if (p.id === 'vtb') {
+      shape = '<g transform="rotate(-16 98 82)"><rect x="10" y="23" width="145" height="96" rx="15" class="side"/><rect x="10" y="18" width="145" height="96" rx="15"/><path d="M11 40h143v18H11z" class="side"/><path d="M25 92h36m8 0h17" stroke="white" stroke-width="5" stroke-linecap="round"/></g>' +
+        '<g transform="rotate(13 140 107)"><circle cx="145" cy="111" r="44" class="side"/><circle cx="139" cy="107" r="44"/><circle cx="139" cy="107" r="36" fill="none" stroke-width="2"/><path d="M132 127V86h13a11 11 0 0 1 0 22h-20m0 9h23" stroke="white" stroke-width="7" stroke-linecap="round" fill="none"/></g>';
+    } else if (p.id === "vk") {
+      shape = '<g transform="rotate(-13 92 83)"><path class="side" d="M47 29h90q29 0 29 28v49q0 26-28 26h-41L64 153q-6 3-10-4l-3-17q-33 0-33-30V59q0-30 29-30"/><path d="M40 21h90q29 0 29 28v49q0 26-28 26H90l-32 24q-6 4-6-4v-20H40q-29 0-29-30V51q0-30 29-30"/>' +
+        '<path class="pearl" d="M86 104C11 63 65 30 86 55C107 30 161 63 86 104Z"/></g><g transform="rotate(13 154 42)"><circle cx="159" cy="47" r="25" class="side"/><circle cx="156" cy="43" r="25" class="pearl"/><path stroke="var(--base)" stroke-width="5" fill="none" stroke-linecap="round" d="M156 33v20m-10-10h20"/></g>';
+    } else if (p.id === "x5") {
+      shape = '<g transform="rotate(12 100 80)"><path class="side" d="M64 44h80l30 92-26 10H36Z"/><path d="M31 143 43 46H144l5 97q0 6-7 6H39q-9 0-8-6"/><path fill="none" stroke="url(#side)" stroke-width="11" stroke-linecap="round" d="M68 57V38a25 25 0 0 1 50 0v19"/><path fill="none" stroke="white" stroke-width="2" d="M65 55V37a27 27 0 0 1 48-18"/><path class="pearl" d="M73 115Q62 75 119 73Q123 122 82 119L105 91Z"/></g>';
+    } else if (p.id === "ozon") {
+      shape = '<g transform="rotate(-15 100 80)"><path class="side" d="M15 115Q23 29 58 38h74q42-12 54 88q-7 54-57-4H76q-60 61-61-7Z"/><path d="M9 104Q18 19 52 28h74q42-12 54 88q-7 54-57-4H70q-60 61-61-8Z"/><path stroke="white" stroke-width="10" stroke-linecap="round" d="M56 52v32M40 68h32"/><g class="pearl"><circle cx="129" cy="56" r="9"/><circle cx="142" cy="78" r="9"/></g></g>';
+    } else if (p.id === 'fin') {
+      shape = '<g transform="rotate(12 100 80)"><rect class="side" x="48" y="15" width="114" height="143" rx="24"/><rect x="40" y="9" width="114" height="143" rx="24"/><rect class="pearl" x="56" y="26" width="83" height="30" rx="7"/><path stroke="white" stroke-width="15" stroke-linecap="round" stroke-dasharray=".1 30" d="M66 74h68M66 98h68M66 123h50"/><path d="M126 96v28" stroke="white" stroke-width="16" stroke-linecap="round"/></g>';
+    } else {
+      for (var i = 0; i < 3; i++) {
+        shape += '<g transform="translate(0 ' + (121 - 40 * i) + ')"><path class="side" d="M30-8h136v20a68 21 0 1 1-136 0Z"/><ellipse cx="98" cy="-8" rx="68" ry="21"/><circle class="pearl" cx="139" cy="12" r="4"/></g>';
       }
     }
+    var art = (paints + '<g fill="url(#face)" stroke="#ffffff99" stroke-width="1.2">' + shape + '</g>').replace(/(id="|url\(#)(face|side|white)/g, "$1" + uid + "-$2");
     return '<span class="poster art-' + p.id + '" aria-hidden="true"><strong>' + esc(p.brand) +
-      '</strong><svg viewBox="0 0 360 172" preserveAspectRatio="xMaxYMid slice"><g transform="translate(280 98)">' +
-      shapes + '</g></svg></span>';
+      '</strong><svg style="--side:url(#' + uid + '-side);--white:url(#' + uid + '-white)" viewBox="0 0 200 170">' + art + '</svg></span>';
   }
 
   var list = $("#cases-list");
@@ -121,7 +133,8 @@
       }
       if (match) visible++;
     });
-    $("#total").textContent = pad(visible);
+    $("#case-kept").hidden = area !== "all";
+    $("#total").textContent = visible;
     $$("[data-filter]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.filter === area));
     });
@@ -165,6 +178,9 @@
     var mats = "";
     if (p.doc) mats += '<button class="mat-row" type="button" data-goto="doc">' + I.doc + "<span>" + esc(p.doc.label || "Документ кейса") + "<small>" + (hasPages(p.doc) ? pagesWord(p.doc.pages) + ", " : "") + "можно скачать в PDF</small></span>" + I.arrow + "</button>";
     if (p.deck) mats += '<button class="mat-row" type="button" data-goto="deck">' + I.deck + "<span>Презентация<small>" + (hasPages(p.deck) ? slidesWord(p.deck.pages) + ", " : "") + "можно скачать в PDF</small></span>" + I.arrow + "</button>";
+    var proof = CERTIFICATES.find(function (item) { return item.id === p.id; });
+    if (proof) mats += '<a class="mat-row" href="' + esc(proof.file) + '" target="_blank" rel="noopener" data-goal="cert_file">' + I.doc + '<span>' +
+      (p.id === "vk" ? "Диплом участника" : "Сертификат") + '<small>Открыть PDF</small></span>' + I.ext + '</a>';
     (p.links || []).forEach(function (l) {
       mats += '<a class="mat-row" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + I.ext + "<span>" + esc(l.label) + "<small>" + esc(l.href.replace(/^https?:\/\//, "")) + "</small></span>" + I.ext + "</a>";
     });
@@ -249,6 +265,7 @@
     $$(".tab", mTabs).forEach(function (b) {
       var on = b.dataset.tab === tab;
       b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
     });
     mScroll.setAttribute("aria-labelledby", "tab-" + tab);
     mScroll.setAttribute("role", "tabpanel");
@@ -303,6 +320,16 @@
     var o = e.target.closest("[data-open]");
     if (o) { e.preventDefault(); openCase(o.dataset.open, o.dataset.tab, "click"); return; }
   });
+  mTabs.addEventListener("keydown", function (e) {
+    var tabs = $$(".tab", mTabs), pos = tabs.indexOf(e.target);
+    if (pos < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 :
+      (pos + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    tabs[next].click();
+  });
   mTabs.addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) { setTab(b.dataset.tab); setHash(caseHash(cur.id, curTab), false); } });
   modal.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) { closeCase(); return; }
@@ -321,7 +348,7 @@
   groupsEl.innerHTML = CERT_GROUPS.map(function (g) {
     var items = CERTIFICATES.filter(function (c) { return c.group === g.id; });
     if (!items.length) return "";
-    return '<details><summary>' + esc(g.title) + ' (' + items.length + ')</summary>' +
+    return '<details' + (g.id === "events" ? ' open' : '') + '><summary>' + esc(g.title) + ' (' + items.length + ')</summary>' +
       '<div class="cert-grid">' + items.map(function (c) {
         var i = order.push(c) - 1;
         return '<button class="cert" type="button" data-cert="' + i + '" aria-label="Открыть сертификат: ' + esc(c.issuer + ", " + c.title) + '">' +
@@ -334,10 +361,44 @@
   var hint = $("#certs-hint");
   if (hint) hint.textContent = order.length + " " + plural(order.length, "сертификат", "сертификата", "сертификатов");
 
+  var lookup = $("#cert-search"), clearSearch = $("#clear-search");
+  var groups = $$("details", groupsEl);
+  var wasOpen = null;
+  var certButtons = $$("[data-cert]", groupsEl);
+  var searchText = function (value) { return value.toLowerCase().replace(/(^|\s)вк(?=\s|$)/g, "$1vk").replace(/ё/g, "е").replace(/к[еэ]пт/g, "kept").replace(/шсп/g, "школа социальных проектов").replace(/цср/g, "центр стратегических разработок"); };
+  var searchable = order.map(function (c) { return searchText([c.issuer, c.title, c.year, c.note].join(" ")); });
+  function filterCerts() {
+    var query = searchText(lookup.value.trim()), words = query.split(/\s+/);
+    if (query && !wasOpen) wasOpen = groups.map(function (el) { return el.open; });
+    var count = 0;
+    certButtons.forEach(function (b, i) {
+      b.hidden = !words.every(function (word) { return searchable[i].includes(word); });
+      if (!b.hidden) count++;
+    });
+    groups.forEach(function (el, i) {
+      var n = $$(".cert:not([hidden])", el).length;
+      el.hidden = !n;
+      el.open = query ? n > 0 : (wasOpen ? wasOpen[i] : el.open);
+      $("summary", el).textContent = CERT_GROUPS[i].title + " (" + n + ")";
+    });
+    if (!query) wasOpen = null;
+    $("#no-results").hidden = !!count;
+    clearSearch.hidden = !lookup.value;
+    hint.textContent = count + " " + plural(count, "сертификат", "сертификата", "сертификатов");
+  }
+  lookup.addEventListener("input", filterCerts);
+  clearSearch.addEventListener("click", function () { lookup.value = ""; filterCerts(); lookup.focus(); });
   var lb = $("#lb"), lbBox = $(".lb-box", lb), lbImg = $("#lb-img"), lbIdx = 0, lbFocus = null;
   var lbOpen = function () { return lb.classList.contains("open"); };
   function showCert(i) {
+    var direction = i < lbIdx ? -1 : 1;
     lbIdx = (i + order.length) % order.length;
+    var visible = certButtons.filter(function (btn) { return !btn.hidden; });
+    if (!visible.length) return;
+    if (lbOpen() && certButtons[lbIdx].hidden) {
+      var last = visible.indexOf(certButtons[(i - direction + order.length) % order.length]);
+      lbIdx = +visible[(last + direction + visible.length) % visible.length].dataset.cert;
+    }
     var c = order[lbIdx];
     lbImg.classList.remove("low");
     lbImg.onload = function () { if (lbImg.naturalWidth < 700) lbImg.classList.add("low"); };
@@ -345,7 +406,8 @@
     $("#lb-issuer").textContent = c.issuer + (c.year ? " · " + c.year : "");
     $("#lb-title").textContent = c.title;
     $("#lb-note").textContent = c.note || "";
-    $("#lb-count").textContent = (lbIdx + 1) + " / " + order.length;
+    $("#lb-count").textContent = (visible.indexOf(certButtons[lbIdx]) + 1) + " / " + visible.length;
+    $$(".lb-nav").forEach(function (btn) { btn.hidden = visible.length < 2; });
     var isPdf = /\.pdf$/i.test(c.file);
     $("#lb-actions").innerHTML =
       (c.verify ? '<a class="pill-btn fill sm" href="' + esc(c.verify) + '" target="_blank" rel="noopener" data-goal="cert_verify">' + I.check + "Проверить подлинность</a>" : "") +
@@ -365,6 +427,15 @@
     if (!isOpen()) document.body.classList.remove("locked");
     if (lbFocus && lbFocus.focus) lbFocus.focus({ preventScroll: true });
   }
+  $("[data-proof]").addEventListener("click", function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var id = this.dataset.proof;
+    var index = order.findIndex(function (entry) { return entry.id === id; });
+    if (index < 0) return;
+    e.preventDefault();
+    if (lookup.value) { lookup.value = ""; filterCerts(); }
+    openCert(index);
+  });
   groupsEl.addEventListener("click", function (e) { var b = e.target.closest("[data-cert]"); if (b) openCert(+b.dataset.cert); });
   lb.addEventListener("click", function (e) {
     if (e.target.closest("[data-lb-close]")) { closeCert(); return; }
@@ -447,24 +518,27 @@
     var snow = $(".snow");
     var preference = "portfolio.winter";
     var media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var enabled = true;
-    try { enabled = localStorage.getItem(preference) !== "off"; } catch (e) {}
+    var enabled = null;
+    try { enabled = localStorage.getItem(preference); } catch (e) {}
 
     function updateSeason() {
       var month = new Date().getMonth();
       var inSeason = month === 11 || month < 2;
-      control.hidden = !inSeason || media.matches;
-      scene.hidden = control.hidden || !enabled;
-      control.setAttribute("aria-pressed", String(!scene.hidden));
-      control.title = enabled ? "Выключить зимние эффекты" : "Включить зимние эффекты";
-      if (scene.hidden || snow.childElementCount) return;
+      var winter = enabled === "on" || (inSeason && enabled !== "off");
+      control.hidden = false;
+      scene.hidden = !winter;
+      $(".night").classList.toggle("winter", winter);
+      control.setAttribute("aria-pressed", String(winter));
+      control.title = winter ? "Выключить зимнее оформление" : "Включить зимнее оформление";
+      $("#year").textContent = new Date().getFullYear();
+      if (!winter || media.matches || snow.childElementCount) return;
       var flakes = document.createDocumentFragment();
-      for (var i = 0; i < 38; i++) {
+      for (var i = 0; i < 58; i++) {
         var flake = document.createElement("i");
-        var duration = 16 + Math.random() * 18;
+        var duration = 8 + Math.random() * 12;
         flake.style.left = ((i * 61.8) % 100) + "%";
-        flake.style.width = (4 + Math.random() * 9) + "px";
-        flake.style.opacity = 0.15 + Math.random() * 0.21;
+        flake.style.width = (2 + Math.random() * 4) + "px";
+        flake.style.opacity = 0.23 + Math.random() * 0.53;
         flake.style.animationDuration = duration + "s";
         flake.style.animationDelay = -(duration * Math.random()) + "s";
         flake.style.setProperty("--drift", (Math.random() * 78 - 39) + "px");
@@ -473,8 +547,8 @@
       snow.appendChild(flakes);
     }
     control.addEventListener("click", function () {
-      enabled = !enabled;
-      try { localStorage.setItem(preference, enabled ? "on" : "off"); } catch (e) {}
+      enabled = scene.hidden ? "on" : "off";
+      try { localStorage.setItem(preference, enabled); } catch (e) {}
       updateSeason();
     });
     updateSeason();

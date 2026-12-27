@@ -5,30 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Антон Михайлов · Портфолио</title>
 <meta name="description" content="Портфолио Антона Михайлова. Кейсы ВТБ, VK, X5 и Ozon, исследования, опыт работы и резюме.">
-<meta name="theme-color" content="#F3EEE6">
+<meta name="theme-color" content="#0c1c3c">
 <link rel="canonical" href="https://anton9087.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://anton9087.github.io/">
 <meta property="og:title" content="Антон Михайлов · Портфолио">
 <meta property="og:description" content="Портфолио Антона Михайлова. Кейсы ВТБ, VK, X5 и Ozon, исследования, опыт работы и резюме.">
-<meta property="og:image" content="https://anton9087.github.io/img/og.jpg">
+<meta property="og:image" content="https://anton9087.github.io/img/og.jpg?v=20261227">
+<meta property="og:image:alt" content="Антон Михайлов. Портфолио, кейсы ВТБ, VK и X5.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="fonts/oswald-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261215w">
+<link rel="stylesheet" href="styles.css?v=20261227">
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#works">К кейсам</a>
 
-<header class="nav" id="top">
+<header class="nav">
   <div class="wrap nav-in">
-    <a class="mono-logo" href="#top" aria-label="Наверх">АМ</a>
+    <a class="mono-logo" href="#top" aria-label="Наверх">АМ<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C13 9 15 11 24 12C15 13 13 15 12 24C11 15 9 13 0 12C9 11 11 9 12 0"/></svg></a>
     <nav class="links" id="menu" aria-label="Разделы">
       <a href="#works">Кейсы</a>
       <a href="#experience">Опыт</a>
@@ -36,7 +37,7 @@
       <a href="#certs">Сертификаты</a>
       <a href="#contacts">Контакты</a>
     </nav>
-    <button id="winter-toggle" type="button" aria-label="Зимние эффекты" aria-pressed="false" hidden>
+    <button id="winter-toggle" type="button" aria-label="Зимнее оформление" aria-pressed="false" hidden>
       <svg viewBox="-12 -12 24 24" aria-hidden="true">
         <path id="ice-line" d="M0-11V11M-3-8L0-5L3-8M-3 8L0 5L3 8"/>
         <use href="#ice-line" transform="rotate(60)"/><use href="#ice-line" transform="rotate(-60)"/>
@@ -48,7 +49,10 @@
 </header>
 
 <main>
-  <div class="winter-scene" aria-hidden="true" hidden>
+  <section class="night" aria-labelledby="name">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="winter-scene" aria-hidden="true" hidden>
+    <div class="landscape"></div>
     <div class="snow"></div>
     <div class="flight">
       <svg class="sleigh" viewBox="0 0 310 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -83,17 +87,22 @@
     </div>
   </div>
 
-  <section class="profile wrap">
+  <div class="profile wrap">
     <div class="bio">
-      <p class="eyebrow">НИУ ВШЭ · Социология · 3 курс</p>
-      <h1>Антон <em>Михайлов</em></h1>
-      <p class="lead">Анализирую данные в Excel и SQL, провожу пользовательские исследования и проверяю гипотезы.</p>
-      <div class="primary"><a class="pill-btn fill" href="#works">Смотреть кейсы <span aria-hidden="true">↓</span></a>
-      <a class="direct" href="https://t.me/Lloswy" target="_blank" rel="noopener" data-goal="telegram">Telegram <span aria-hidden="true">↗</span></a></div>
+      <div class="eyebrow">
+        <span class="portrait"><img src="img/hero-cutout.webp" alt="Антон Михайлов" width="609" height="1347" fetchpriority="high"></span>
+        <p>НИУ ВШЭ <span>·</span> Социология <span>·</span> 3 курс</p>
+      </div>
+      <h1 id="name">Антон <em>Михайлов</em></h1>
+      <p class="lead">Анализирую данные в Excel и SQL, изучаю поведение пользователей и проверяю гипотезы.</p>
+      <div class="primary">
+        <a class="pill-btn fill" href="#works">Смотреть кейсы <svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+        <a class="direct" href="https://t.me/Lloswy" target="_blank" rel="noopener" data-goal="telegram">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3 2 10.6q-1.6.7.2 1.4l4.7 1.5 10.7-6.8q.6-.4.3.2l-8.6 8 .1 4.4q0 .7.7.1l2.5-2.5 5.2 3.8q1.2.7 1.6-.9L22.5 4Q22.7 2.4 21 3Z"/></svg>Telegram</a>
+      </div>
     </div>
-    <div class="portrait">
-      <img src="img/hero-cutout.webp" alt="Антон Михайлов" width="609" height="1347" fetchpriority="high">
     </div>
+    <svg class="snowbank" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true"><path fill="#cedff6" d="M0 24Q105 6 300 37T736 41T1105 38T1440 25V62H0Z"/><path fill="currentColor" d="M0 29Q134 11 310 41T727 46Q885 16 1079 43T1440 23V62H0Z"/></svg>
   </section>
   <section class="wrap sec" id="works">
     <div class="project-head">
@@ -106,6 +115,11 @@
       </div>
     </div>
     <div id="cases-list"></div>
+    <article id="case-kept" class="competition">
+      <span class="kept-mark" aria-hidden="true">kept</span>
+      <div><h3>Всероссийский кейс-чемпионат Kept</h3><p>Участник · Kept и кейс-клуб РГУ нефти и газа имени И. М. Губкина · 2026</p></div>
+      <a class="pill-btn" data-proof="kept" href="files/certs/kept.pdf">Сертификат <span aria-hidden="true">↗</span></a>
+    </article>
     <noscript>Включите JavaScript для просмотра кейсов или <a href="#resume">выберите резюме</a>.</noscript>
   </section>
   <!-- ============ EXPERIENCE ============ -->
@@ -116,7 +130,7 @@
         <p class="when">Июнь – Август 2026</p>
         <h3>Специалист по ВЭД</h3>
         <p class="where">ООО «ВОКС Логистика» · Москва</p>
-        <ul><li>Обрабатывал 120–150 комплектов документов в месяц по международным перевозкам.</li><li>В Excel разделил клиентов по типу перевозок и частоте обращений. По моей рекомендации отдел выбрал для продвижения компании с регулярными экспортными отправками.</li><li>Составил чек-лист для проверки экспортных документов.</li></ul>
+        <ul><li>Обрабатывал 120–150 комплектов документов в месяц по международным перевозкам.</li><li>В Excel разделил клиентов по типу перевозок и частоте обращений. Предложил сосредоточить продвижение на регулярных экспортных отправках.</li><li>Составил чек-лист для проверки экспортных документов.</li></ul>
       </article>
       <article class="exp-card">
         <p class="when">Июль – Сентябрь 2025</p>
@@ -161,7 +175,13 @@
   </section>
   <!-- ============ CERTIFICATES ============ -->
   <section class="wrap sec" id="certs">
-    <div class="sec-head"><h2>Сертификаты</h2><i></i><span class="hint" id="certs-hint">Нажми на сертификат, чтобы открыть его целиком</span></div>
+    <div class="sec-head"><h2>Сертификаты</h2><i></i><span class="hint" id="certs-hint" role="status"></span></div>
+    <div class="lookup">
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="cert-search" aria-label="Поиск по сертификатам" placeholder="Поиск по сертификатам" autocomplete="off">
+      <button id="clear-search" type="button" aria-label="Очистить поиск" hidden>×</button>
+    </div>
+    <p id="no-results" role="status" hidden>Ничего не найдено. Попробуйте другое название или тему.</p>
     <div id="cert-groups"></div>
   </section>
 
@@ -186,7 +206,7 @@
       </div>
     </div>
   </div>
-  <div class="copy"><span>© 2026 Антон Михайлов</span><a href="#top">Наверх</a></div>
+  <div class="copy"><span>© <span id="year">2026</span> Антон Михайлов</span><a href="#top">Наверх ↑</a></div>
 </footer>
 
 <!-- ============ CASE VIEWER ============ -->
@@ -230,7 +250,7 @@
   </div>
 </div>
 
-<script src="data.js?v=20261216cert"></script>
-<script src="main.js?v=20261216cert"></script>
+<script src="data.js?v=20261227"></script>
+<script src="main.js?v=20261227"></script>
 </body>
 </html>
