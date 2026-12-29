@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/montserrat-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261227lights">
+<link rel="stylesheet" href="styles.css?v=20261229nav">
 </head>
 <body id="top">
 <a class="skip" href="#works">К кейсам</a>
@@ -37,6 +37,9 @@
       <a href="#certs">Сертификаты</a>
       <a href="#contacts">Контакты</a>
     </nav>
+    <button class="find-open" type="button" aria-label="Поиск по сайту" aria-haspopup="dialog" aria-controls="finder" title="Поиск по сайту (/)">
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>Поиск</span>
+    </button>
     <button id="winter-toggle" type="button" aria-label="Зимнее оформление" aria-pressed="false" hidden>
       <svg viewBox="-12 -12 24 24" aria-hidden="true">
         <path id="ice-line" d="M0-11V11M-3-8L0-5L3-8M-3 8L0 5L3 8"/>
@@ -277,6 +280,20 @@
   <div class="copy"><span>© <span id="year">2026</span> Антон Михайлов</span><a href="#top">Наверх ↑</a></div>
 </footer>
 
+<dialog id="finder" aria-label="Поиск по сайту">
+  <div class="find-box">
+    <div class="find-bar">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input id="find-query" type="search" role="combobox" aria-label="Поиск по сайту" aria-autocomplete="list" aria-expanded="true" aria-controls="find-results" placeholder="Кейс, навык, сертификат…" autocomplete="off" spellcheck="false" autofocus>
+      <button type="button" class="icon-btn find-close" aria-label="Закрыть поиск">Закрыть</button>
+    </div>
+    <div id="find-results" role="listbox" aria-label="Результаты"></div>
+    <p class="sr" id="find-status" role="status"></p>
+    <p class="find-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> Выбрать</span><span><kbd>Enter</kbd> Открыть</span><span><kbd>Esc</kbd> Закрыть</span></p>
+  </div>
+</dialog>
+<div id="feedback" role="status" aria-live="polite"></div>
+
 <!-- ============ CASE VIEWER ============ -->
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-back" data-close></div>
@@ -286,7 +303,15 @@
         <p class="m-kicker" id="m-kicker"></p>
         <h3 class="m-title" id="m-title"></h3>
       </div>
-      <button class="m-x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="viewer-tools">
+        <div class="case-pager" role="group" aria-label="Переключение кейсов">
+          <button type="button" class="icon-btn" data-case-step="-1" aria-label="Предыдущий кейс"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="case-number" aria-live="polite"></span>
+          <button type="button" class="icon-btn" data-case-step="1" aria-label="Следующий кейс"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <button type="button" class="icon-btn copy-link" data-copy="case" aria-label="Скопировать ссылку на кейс" title="Скопировать ссылку"></button>
+        <button class="m-x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
       <div class="m-bar">
         <div class="tabs" id="m-tabs" role="tablist" aria-label="Материалы кейса"></div>
         <div class="m-actions" id="m-actions"></div>
@@ -300,6 +325,7 @@
 <div class="lb" id="lb" aria-hidden="true">
   <div class="lb-back" data-lb-close></div>
   <div class="lb-box" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <button type="button" class="icon-btn copy-link" data-copy="cert" aria-label="Скопировать ссылку на сертификат" title="Скопировать ссылку"></button>
     <button class="lb-x" data-lb-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="lb-stage">
       <button class="lb-nav prev" data-lb="-1" aria-label="Предыдущий сертификат"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -319,6 +345,6 @@
 </div>
 
 <script src="data.js?v=20261227en"></script>
-<script src="main.js?v=20261227lights"></script>
+<script src="main.js?v=20261229nav"></script>
 </body>
 </html>

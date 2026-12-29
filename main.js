@@ -36,7 +36,7 @@
   var hasPages = function (m) { return !!(m && m.view && m.pages > 0); };
   var pageSrc = function (m, k) { return m.view + "/" + pad(k) + ".webp"; };
   var focusables = function (box) {
-    return $$('a[href],button:not([disabled]),iframe,[tabindex]:not([tabindex="-1"])', box)
+    return $$('a[href],button:not([disabled]):not([tabindex="-1"]),select,iframe,[tabindex]:not([tabindex="-1"])', box)
       .filter(function (el) { return el.offsetWidth || el.offsetHeight || el.getClientRects().length; });
   };
   var trapTab = function (e, box) {
@@ -189,7 +189,7 @@
 
   /* ================= CASE VIEWER ================= */
   var modal = $("#modal"), mBox = $(".modal-box", modal), mScroll = $("#m-scroll"), mTabs = $("#m-tabs"), mActions = $("#m-actions");
-  var cur = null, curTab = "info", slide = 1, lastFocus = null, pushed = false;
+  var cur = null, curTab = "info", slide = 1, lastFocus = null;
   var isOpen = function () { return modal.classList.contains("open"); };
 
   function renderHead(p) {
@@ -296,9 +296,82 @@
     [slide - 1, slide + 1].forEach(function (n) { if (n >= 1 && n <= d.pages) { var im = new Image(); im.src = pageSrc(d, n); } });
   }
 
-  function setTab(tab) {
+  // Preserve the reader's place while switching tabs and projects in one visit.
+  var places = {}, sequence = [], pages = [], currentPage = 1, scrollMark = 0;
+  var phone = window.matchMedia("(max-width:760px)");
+  var caseHash = function () {
+    return "#case-" + cur.id + (curTab === "info" ? "" : "-" + curTab) +
+      (currentPage > 1 ? "-" + currentPage : "");
+  };
+  function parseHash() {
+    var m = /^#case-([a-z0-9_]+)(?:-(doc|deck)(?:-(\d+))?)?$/i.exec(location.hash);
+    if (!m) return null;
+    var p = PROJECTS.find(function (x) { return x.id === m[1].toLowerCase(); });
+    return p && { id: p.id, tab: (m[2] || "info").toLowerCase(), page: Number(m[3]) || 1 };
+  }
+  function setHash(hash, push) {
+    if (!push && location.hash === hash) return;
+    try {
+      if (push) history.pushState({ fromPortfolio: true }, "", hash);
+      else history.replaceState(history.state, "", hash);
+    } catch (e) {}
+  }
+  function remember() {
+    if (!cur) return;
+    places[cur.id + curTab] = { top: mScroll.scrollTop, page: currentPage, width: mScroll.clientWidth };
+  }
+  function pageMenu(d) {
+    if (!hasPages(d)) return "";
+    var label = curTab === "doc" ? "Страница" : "Слайд";
+    var options = "";
+    for (var n = 1; n <= d.pages; n++) options += '<option value="' + n + '">' + n + ' / ' + d.pages + '</option>';
+    return '<select class="page-menu ' + curTab + '-menu" aria-label="' + label +
+      '" title="Перейти по номеру">' + options + '</select>';
+  }
+  function markPage(n) {
+    currentPage = n;
+    var picker = $(".page-menu", mActions);
+    if (picker) picker.value = String(n);
+    var file = cur[curTab];
+    if (file) $$('[data-goal="pdf_open"]', modal).forEach(function (pdf) {
+      pdf.href = file.file + "#page=" + n;
+    });
+    if (pages.length) {
+      var active = $(".page[aria-current],.slide-item[aria-current]", mScroll);
+      if (active) active.removeAttribute("aria-current");
+      pages[n - 1].setAttribute("aria-current", "page");
+    }
+    if (isOpen()) setHash(caseHash());
+  }
+  function goToPage(n, restore) {
+    var file = cur[curTab];
+    n = hasPages(file) ? Math.min(file.pages, Math.max(n, 1)) : 1;
+    if (curTab === "deck" && !phone.matches && hasPages(file)) showSlide(n);
+    if (restore && restore.width === mScroll.clientWidth) {
+      mScroll.scrollTop = restore.top;
+    } else if (pages.length) {
+      var target = pages[n - 1];
+      // Use layout coordinates even while the dialog is scaling into view.
+      mScroll.scrollTop = n === 1 ? 0 : target.offsetTop - 10;
+    }
+    scrollMark = mScroll.scrollTop;
+    markPage(n);
+  }
+  function trackPage() {
+    if (!isOpen() || !pages.length || Math.abs(mScroll.scrollTop - scrollMark) < 1) return;
+    scrollMark = mScroll.scrollTop;
+    var line = scrollMark + Math.min(115, mScroll.clientHeight * .3);
+    var n = pages.findIndex(function (p) { return p.offsetTop + p.offsetHeight > line; }) + 1;
+    if (!n || scrollMark + mScroll.clientHeight >= mScroll.scrollHeight - 2) n = pages.length;
+    if (n !== currentPage) markPage(n);
+  }
+  mScroll.addEventListener("scroll", trackPage, { passive: true });
+  mActions.addEventListener("change", function (e) {
+    if (e.target.matches(".page-menu")) goToPage(+e.target.value);
+  });
+  function setTab(tab, page) {
     var p = cur;
-    if ((tab === "doc" && !p.doc) || (tab === "deck" && !p.deck)) tab = "info";
+    if (tab !== "info" && !p[tab]) tab = "info";
     curTab = tab;
     $$(".tab", mTabs).forEach(function (b) {
       var on = b.dataset.tab === tab;
@@ -309,38 +382,62 @@
     mScroll.setAttribute("role", "tabpanel");
     mScroll.innerHTML = tab === "doc" ? panelDoc(p) : tab === "deck" ? panelDeck(p) : panelInfo(p);
     mScroll.scrollTop = 0;
-    var m = tab === "doc" ? p.doc : tab === "deck" ? p.deck : null;
-    mActions.innerHTML = m ? downloadBtn(m, "Скачать PDF", "fill") + openBtn(m) : caseActions(p);
-    if (tab === "deck" && hasPages(p.deck)) { showSlide(1); swipe($("#stage"), function () { showSlide(slide + 1); }, function () { showSlide(slide - 1); }); }
-    if (tab !== "info") goal(tab + "_" + p.id);
+    var m = tab === "info" ? null : p[tab];
+    mActions.innerHTML = m ? pageMenu(m) + downloadBtn(m, "Скачать PDF", "fill") + openBtn(m) : caseActions(p);
+    var copy = $('[data-copy="case"]', modal);
+    copy.title = tab === "info" ? "Скопировать ссылку на кейс" :
+      tab === "deck" ? "Скопировать ссылку на слайд" : "Скопировать ссылку на страницу";
+    copy.setAttribute("aria-label", copy.title);
+    pages = $$(tab === "doc" ? ".page" : ".slide-item", mScroll);
+    if (tab === "deck" && hasPages(m)) {
+      if (!phone.matches) pages = [];
+      swipe($("#stage"), function () { goToPage(slide + 1); }, function () { goToPage(slide - 1); });
+    }
+    var restore = !page && places[p.id + tab];
+    goToPage(page || (restore && restore.page) || 1, restore);
+    if (m) goal(tab + "_" + p.id);
   }
-
-  var caseHash = function (id, tab) { return "#case-" + id + (tab && tab !== "info" ? "-" + tab : ""); };
-  var parseHash = function () {
-    var m = /^#case-([a-z0-9_]+?)(?:-(doc|deck))?$/i.exec(location.hash);
-    if (!m) return null;
-    var p = PROJECTS.filter(function (x) { return x.id === m[1]; })[0];
-    return p ? { id: p.id, tab: m[2] || "info" } : null;
-  };
-  var setHash = function (h, push) {
-    try { history[push ? "pushState" : "replaceState"]({ modal: true }, "", h); } catch (e) {}
-  };
-
-  function openCase(id, tab, how) {
-    var p = PROJECTS.filter(function (x) { return x.id === id; })[0];
+  function switchTab(tab) {
+    if (tab === curTab) return;
+    remember();
+    setTab(tab);
+    $("#tab-" + curTab).focus({ preventScroll: true });
+  }
+  if (phone.addEventListener) phone.addEventListener("change", function () {
+    if (isOpen() && curTab === "deck") setTab("deck", currentPage);
+  });
+  function openCase(id, tab, how, page) {
+    var p = PROJECTS.find(function (x) { return x.id === id; });
     if (!p) return;
     var was = isOpen();
-    if (!was) lastFocus = document.activeElement;
-    if (cur !== p || !was) { cur = p; renderHead(p); }
-    setTab(tab || "info");
+    if (!was) {
+      lastFocus = document.activeElement;
+      places = {};
+      sequence = PROJECTS.filter(function (item) { return !$("#case-" + item.id).hidden; });
+      if (how === "search" || !sequence.includes(p)) sequence = PROJECTS;
+    } else {
+      remember();
+      if (!sequence.includes(p)) sequence = PROJECTS;
+    }
+    cur = p;
+    var pos = sequence.indexOf(p);
+    $("#case-number").textContent = (pos + 1) + " / " + sequence.length;
+    $(".case-pager").hidden = sequence.length < 2;
+    $$("[data-case-step]", modal).forEach(function (button) {
+      var step = +button.dataset.caseStep;
+      var next = sequence[(pos + step + sequence.length) % sequence.length];
+      button.title = (step > 0 ? "Следующий кейс" : "Предыдущий кейс") + " · " + next.brand;
+      button.setAttribute("aria-label", button.title);
+    });
+    renderHead(p);
+    setTab(tab || "info", page);
     if (!was) {
       modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
       document.body.classList.add("locked");
-      setTimeout(function () { var t = $('.tab[aria-selected="true"]', mTabs); (t || $(".m-x", modal)).focus({ preventScroll: true }); }, 60);
-      goal("case_open_" + p.id);
+      setHash(caseHash(), how === "click" || how === "search");
+      $(".m-x", modal).focus({ preventScroll: true });
     }
-    if (how === "click") { setHash(caseHash(p.id, curTab), !was); if (!was) pushed = true; }
-    else if (how !== "history") setHash(caseHash(p.id, curTab), false);
+    goal("case_open_" + p.id);
   }
   function hideModal() {
     if (!isOpen()) return;
@@ -349,11 +446,17 @@
     setTimeout(function () { if (!isOpen()) mScroll.innerHTML = ""; }, 320);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
-  function closeCase() {
-    if (pushed) { pushed = false; history.back(); hideModal(); }
-    else { hideModal(); setHash(location.pathname + location.search, false); }
+  function leaveViewer(anchor) {
+    if (history.state && history.state.fromPortfolio) history.back();
+    else {
+      setHash(anchor);
+      $(anchor).scrollIntoView({ behavior: "instant", block: "start" });
+    }
   }
-
+  function closeCase() {
+    hideModal();
+    leaveViewer("#works");
+  }
   document.addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]");
     if (o) { e.preventDefault(); openCase(o.dataset.open, o.dataset.tab, "click"); return; }
@@ -368,25 +471,25 @@
     tabs[next].focus();
     tabs[next].click();
   });
-  mTabs.addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) { setTab(b.dataset.tab); setHash(caseHash(cur.id, curTab), false); } });
+  mTabs.addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) switchTab(b.dataset.tab); });
   modal.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) { closeCase(); return; }
+    var change = e.target.closest("[data-case-step]");
+    if (change) {
+      var next = (sequence.indexOf(cur) + +change.dataset.caseStep + sequence.length) % sequence.length;
+      openCase(sequence[next].id, "info", "step");
+      return;
+    }
     var jump = e.target.closest("[data-jump]");
     if (jump) {
       var page = $("#doc-page-" + jump.dataset.jump, mScroll);
-      if (page) { page.tabIndex = -1; page.focus({preventScroll:true}); page.scrollIntoView({block:"start"}); }
+      if (page) { page.tabIndex = -1; page.focus({preventScroll:true}); goToPage(+jump.dataset.jump); }
       return;
     }
-    var g = e.target.closest("[data-goto]"); if (g) { setTab(g.dataset.goto); setHash(caseHash(cur.id, curTab), false); return; }
-    var st = e.target.closest("[data-step]"); if (st) { showSlide(slide + +st.dataset.step); return; }
-    var th = e.target.closest("[data-slide]"); if (th) { showSlide(+th.dataset.slide); }
+    var g = e.target.closest("[data-goto]"); if (g) { switchTab(g.dataset.goto); return; }
+    var st = e.target.closest("[data-step]"); if (st) { goToPage(slide + +st.dataset.step); return; }
+    var th = e.target.closest("[data-slide]"); if (th) { goToPage(+th.dataset.slide); }
   });
-  window.addEventListener("popstate", function () {
-    var h = parseHash();
-    if (h) { pushed = false; openCase(h.id, h.tab, "history"); }
-    else { pushed = false; hideModal(); }
-  });
-
   /* ================= CERTIFICATES ================= */
   var groupsEl = $("#cert-groups"), order = [];
   groupsEl.innerHTML = CERT_GROUPS.map(function (g) {
@@ -433,13 +536,14 @@
   lookup.addEventListener("input", filterCerts);
   clearSearch.addEventListener("click", function () { lookup.value = ""; filterCerts(); lookup.focus(); });
   var lb = $("#lb"), lbBox = $(".lb-box", lb), lbImg = $("#lb-img"), lbIdx = 0, lbFocus = null;
+  var allCerts = false;
   var lbOpen = function () { return lb.classList.contains("open"); };
   function showCert(i) {
     var direction = i < lbIdx ? -1 : 1;
     lbIdx = (i + order.length) % order.length;
-    var visible = certButtons.filter(function (btn) { return !btn.hidden; });
+    var visible = certButtons.filter(function (btn) { return allCerts || !btn.hidden; });
     if (!visible.length) return;
-    if (lbOpen() && certButtons[lbIdx].hidden) {
+    if (!allCerts && certButtons[lbIdx].hidden) {
       var last = visible.indexOf(certButtons[(i - direction + order.length) % order.length]);
       lbIdx = +visible[(last + direction + visible.length) % visible.length].dataset.cert;
     }
@@ -457,16 +561,28 @@
       (c.verify ? '<a class="pill-btn fill sm" href="' + esc(c.verify) + '" target="_blank" rel="noopener" data-goal="cert_verify">' + I.check + "Проверить подлинность</a>" : "") +
       '<a class="pill-btn sm" href="' + esc(c.file) + '" target="_blank" rel="noopener" data-goal="cert_file">' + I.ext + (c.fileEn ? "PDF на русском" : isPdf ? "Открыть PDF" : "Открыть файл") + "</a>" +
       (c.fileEn ? '<a class="pill-btn sm" href="' + esc(c.fileEn) + '" target="_blank" rel="noopener" data-goal="cert_file" lang="en">' + I.ext + "PDF in English</a>" : "");
-    [lbIdx - 1, lbIdx + 1].forEach(function (n) { var im = new Image(); im.src = order[(n + order.length) % order.length].img; });
+    if (lbOpen()) setHash(certHash(c));
+    if (visible.length > 1) [-1, 1].forEach(function (step) {
+      var pos = visible.indexOf(certButtons[lbIdx]);
+      var next = visible[(pos + step + visible.length) % visible.length];
+      var im = new Image(); im.src = order[+next.dataset.cert].img;
+    });
   }
-  function openCert(i) {
-    lbFocus = document.activeElement;
+  function certHash(c) {
+    return "#cert-" + (c.id || c.img.split("/").pop().split(".")[0]);
+  }
+  function openCert(i, how) {
+    allCerts = how === "search" || certButtons[i].hidden;
+    if (!lbOpen()) lbFocus = document.activeElement;
     showCert(i);
     lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.classList.add("locked");
-    setTimeout(function () { $(".lb-x", lb).focus({ preventScroll: true }); }, 60);
+    setHash(certHash(order[lbIdx]), how !== "history");
+    $(".lb-x", lb).focus({ preventScroll: true });
     goal("cert_open");
   }
-  function closeCert() {
+  function closeCert(historyChange) {
+    if (!lbOpen()) return;
+    if (!historyChange) leaveViewer("#certs");
     lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
     if (!isOpen()) document.body.classList.remove("locked");
     if (lbFocus && lbFocus.focus) lbFocus.focus({ preventScroll: true });
@@ -490,8 +606,8 @@
     if (isOpen()) {
       if (e.key === "Escape") { e.preventDefault(); closeCase(); }
       else if (e.key === "Tab") trapTab(e, mBox);
-      else if (curTab === "deck" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-        e.preventDefault(); showSlide(slide + (e.key === "ArrowRight" ? 1 : -1));
+      else if (curTab === "deck" && !e.target.matches("select") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault(); goToPage(currentPage + (e.key === "ArrowRight" ? 1 : -1));
       }
     }
   });
@@ -542,9 +658,192 @@
     var a = e.target.closest("[data-goal]"); if (a) goal(a.dataset.goal);
   });
 
+  /* ================= SITE SEARCH ================= */
+  // Search only the content already shipped with the portfolio.
+  var finder = $("#finder"), query = $("#find-query"), results = $("#find-results");
+  var itemsIndex = [], hits = [], selected = 0;
+  function normalize(value) {
+    return searchText(value).replace(/втб/g, "vtb").replace(/озон/g, "ozon")
+      .replace(/х5/g, "x5").replace(/эксель/g, "excel").replace(/скл/g, "sql")
+      .replace(/[^a-zа-я0-9]+/g, " ").trim();
+  }
+  function addItem(group, title, caption, extra, action, icon, direct) {
+    itemsIndex.push({ group: group, title: title, caption: caption, action: action, icon: icon,
+      match: normalize([group, title, caption, extra].join(" ")), direct: direct });
+  }
+  PROJECTS.forEach(function (p) {
+    var tags = p.tags.concat(p.areas.map(function (area) {
+      return $('[data-filter="' + area + '"]').textContent;
+    })).join(" ");
+    addItem("Кейсы", p.title, p.brand, tags + " " + p.role + " " + p.summary,
+      function () { openCase(p.id, "info", "search"); }, I.info);
+  });
+  PROJECTS.forEach(function (p) {
+    ["doc", "deck"].forEach(function (tab) {
+      var m = p[tab];
+      if (!m) return;
+      var title = tab === "deck" ? "Презентация" : m.label || "Документ";
+      addItem("Материалы", p.brand + " · " + title, hasPages(m) ?
+        (tab === "deck" ? slidesWord(m.pages) : pagesWord(m.pages)) : "PDF",
+        p.title + " PDF", function () { openCase(p.id, tab, "search"); }, I[tab]);
+    });
+  });
+  $$(".downloads a").forEach(function (link) {
+    addItem("Резюме", link.firstChild.textContent.trim(), "PDF", "CV скачать",
+      function () { link.click(); }, I.doc, true);
+  });
+  order.forEach(function (c, i) {
+    addItem("Сертификаты", c.title, c.issuer, c.year + " " + c.note,
+      function () { openCert(i, "search"); }, I.check);
+  });
+  $$("#menu a").concat([$(".nav-cv")]).forEach(function (link) {
+    var target = $(link.hash);
+    var text = link.hash === "#skills" || link.hash === "#experience" || link.hash === "#contacts" ?
+      target.textContent : "";
+    if (link.hash === "#contacts") text += " связаться телефон почта email телеграм";
+    addItem("Разделы", link.firstChild.textContent.trim(), "", text,
+      function () { link.click(); target.scrollIntoView({ block: "start" }); }, I.arrow);
+  });
+  function markHit(n) {
+    if (!hits.length) return;
+    selected = (n + hits.length) % hits.length;
+    var active = $("#hit-" + selected);
+    var old = $('[aria-selected="true"]', results);
+    if (old) old.setAttribute("aria-selected", "false");
+    query.setAttribute("aria-activedescendant", active.id);
+    active.setAttribute("aria-selected", "true");
+    active.scrollIntoView({block: "nearest"});
+  }
+  function findItems() {
+    var term = normalize(query.value);
+    var words = term.split(" ");
+    hits = itemsIndex.filter(function (item) {
+      if (!term) return ["Кейсы", "Резюме", "Разделы"].includes(item.group);
+      return words.every(function (word) { return item.match.includes(word); });
+    });
+    var group = "";
+    results.innerHTML = hits.map(function (item, i) {
+      var section = group === item.group ? "" : '<div role="presentation" class="find-group">' + esc(item.group) + '</div>';
+      group = item.group;
+      return section + '<div role="option" aria-selected="false" class="find-option" id="hit-' + i +
+        '" data-hit="' + i + '">' + item.icon + '<div>' +
+        (item.caption ? '<small>' + esc(item.caption) + '</small>' : "") +
+        '<span>' + esc(item.title) + '</span></div>' + (item.direct ? I.ext : I.arrow) + '</div>';
+    }).join("") || '<p class="find-empty">Ничего не найдено. Попробуйте название компании или навык.</p>';
+    $("#find-status").textContent = "Результатов " + hits.length;
+    query.removeAttribute("aria-activedescendant");
+    results.scrollTop = 0;
+    markHit(0);
+  }
+  function chooseItem(n) {
+    var item = hits[n];
+    if (!item) return;
+    finder.close();
+    item.action();
+  }
+  function startSearch() {
+    setMenu(false);
+    finder.showModal();
+    findItems();
+    query.focus({preventScroll: true});
+    query.select();
+  }
+  if (window.visualViewport) {
+    var fitSearch = function () {
+      finder.style.setProperty("--screen-height", window.visualViewport.height + "px");
+    };
+    fitSearch();
+    window.visualViewport.addEventListener("resize", fitSearch);
+  }
+  $(".find-open").addEventListener("click", startSearch);
+  $(".find-close").addEventListener("click", function () { finder.close(); });
+  finder.addEventListener("click", function (e) {
+    if (e.target === finder) finder.close();
+    var hit = e.target.closest("[data-hit]");
+    if (hit) chooseItem(+hit.dataset.hit);
+  });
+  query.addEventListener("input", findItems);
+  query.addEventListener("keydown", function (e) {
+    if (e.isComposing) return;
+    if (e.key === "Escape") { e.preventDefault(); finder.close(); }
+    else if (e.key === "Enter") { e.preventDefault(); chooseItem(selected); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      markHit(selected + (e.key === "ArrowUp" ? -1 : 1));
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (isOpen() || lbOpen() || finder.open || e.altKey || e.isComposing ||
+        e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.code === "KeyK")) {
+      e.preventDefault();
+      startSearch();
+    }
+  });
+
+  /* ================= COPYING ================= */
+  var notice = $("#feedback"), noticeTimer;
+  var linkIcon = svg("M9 15l6-6M10 6l1-1a5 5 0 0 1 7 7l-2 2M14 18l-1 1a5 5 0 0 1-7-7l2-2");
+  var copyIcon = svg("M9 9h11v12H9zM15 6V3H4v12h2");
+  $$(".copy-link").forEach(function (el) { el.innerHTML = linkIcon; });
+  $$('.foot-contacts a[href^="mailto:"],.foot-contacts a[href^="tel:"]').forEach(function (link) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-contact";
+    btn.dataset.copy = "contact";
+    btn.title = link.protocol === "tel:" ? "Скопировать номер телефона" : "Скопировать адрес почты";
+    btn.setAttribute("aria-label", btn.title);
+    btn.innerHTML = copyIcon;
+    link.after(btn);
+  });
+  function copyText(value, message) {
+    function fallback() {
+      var previous = document.activeElement;
+      var field = document.createElement("textarea");
+      field.value = value;
+      field.readOnly = true;
+      field.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+      document.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      field.remove();
+      previous.focus({preventScroll:true});
+      if (ok) done();
+      else window.prompt("Скопируйте текст", value);
+    }
+    function done() {
+      clearTimeout(noticeTimer);
+      notice.textContent = message;
+      noticeTimer = setTimeout(function () { notice.textContent = ""; }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, fallback);
+    else fallback();
+  }
+  document.addEventListener("click", function (e) {
+    var button = e.target.closest("[data-copy]");
+    if (!button) return;
+    if (button.dataset.copy === "contact") {
+      var link = button.previousElementSibling;
+      copyText(link.getAttribute("href").split(":")[1], link.protocol === "tel:" ? "Номер скопирован" : "Почта скопирована");
+    } else {
+      var hash = button.dataset.copy === "case" ? caseHash() : certHash(order[lbIdx]);
+      copyText(SITE.url + "/" + hash, "Ссылка скопирована");
+    }
+  });
+
   /* ================= DEEP LINK ================= */
-  var start = parseHash();
-  if (start) openCase(start.id, start.tab, "load");
+  function followLink() {
+    if (finder.open) finder.close();
+    var route = parseHash();
+    var cert = order.findIndex(function (c) { return certHash(c) === location.hash; });
+    if (!route) hideModal();
+    if (cert < 0) closeCert(true);
+    if (route) openCase(route.id, route.tab, "history", route.page);
+    else if (cert >= 0) openCert(cert, "history");
+  }
+  window.addEventListener("popstate", followLink);
+  followLink();
 
   // Winter decorations are independent of project navigation and document links.
   function setupWinter() {
